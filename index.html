@@ -10,6 +10,7 @@
 /* Highland Blast: house party arcade. Eggplant smoke, flame orange, ember yellow, glass teal. Bungee signage + Rubik. */
 :root{--plum:#24112e;--smoke:#3b2550;--lilac:#cbb8e6;--flame:#ff6a13;--ember:#ffc93c;--glass:#5fd3c0;--cream:#f7eedd;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+body.walk #wpn,body.walk #ammo,body.walk #tl,body.walk #xh{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:var(--plum);color:var(--cream);font:16px/1.45 Rubik,system-ui,sans-serif}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}#hud.on{display:block}
@@ -121,6 +122,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  <div class="row" style="margin-top:0"><input type="text" id="cd" maxlength="6" autocomplete="off" placeholder="ROOM CODE" style="text-transform:uppercase"><button class="alt" id="bJoin">Join match</button></div>
  <label for="nb">Practice offline</label>
  <div class="row" style="margin-top:0"><select id="nb"><option value="1">1 bot</option><option value="3" selected>3 bots</option><option value="5">5 bots</option><option value="9">9 bots</option></select><button class="ghost" id="bBot">Practice vs bots</button></div>
+ <div class="row" style="margin-top:0"><button class="ghost" id="bWalk" style="flex:1">Playtest mode: walk the map, no gun</button></div>
  <div id="net">Online uses a shared game server. Share the website and room code with friends.</div>
  <div class="guns" id="guns"></div>
 </div></div>
@@ -669,13 +671,13 @@ function melee(sh,owner,dx,dz){const ox=+sh[2],oy=+sh[3],oz=+sh[4],w=WEAP[7];con
  for(const o of OTH.values())if(o.bot&&o.id!==owner&&o.alive&&test(o.x,o.y,o.z))hurtBot(o,w.dmg,owner);
  if(owner===myId)for(const o of OTH.values())if(!o.bot&&o.alive&&test(o.rx,o.ry,o.rz))hitmark()}
 function curSpread(){const wi=wOf(myId),w=WEAP[wi];let s=aiming?w.ads:w.hip;const mv=Math.hypot(me.vx,me.vz)>1;s*=(1+(mv?(sprinting?1.8:.9):0)+(me.og?0:1.6))*(me.cr?.65:1);return s+bloom}
-function tryFire(){if(!me.alive||over||mode==='lobby')return;const wi=wOf(myId),w=WEAP[wi];if(cool>0||me.rlUntil>now())return;trigEdge=false;
+function tryFire(){if(!me.alive||over||mode==='lobby'||mode==='walk')return;const wi=wOf(myId),w=WEAP[wi];if(cool>0||me.rlUntil>now())return;trigEdge=false;
  if(!w.melee&&me.ammo<=0){reload();return}sprinting=false;cool=w.rate;
  if(w.melee){const sh=fireFrom(me,myId,wi,me.eye,0);myShots.push([sh,now()]);vmSwing=1;return}
  me.ammo--;if(w.burst){for(let i=0;i<w.burst;i++)burstQ.push(now()+i*w.gap)}else shoot(wi);if(me.ammo<=0)setTimeout(reload,180)}
 function shoot(wi){const sh=fireFrom(me,myId,wi,me.eye,curSpread());myShots.push([sh,now()]);if(myShots.length>16)myShots.shift();vmKick=1;bloom=Math.min(.08,bloom+WEAP[wi].hip*.5)}
 function reload(){const w=WEAP[wOf(myId)];if(w.melee||me.rlUntil>now()||me.ammo>=w.mag)return;me.rlUntil=now()+w.rl;sfxReload()}
-function fallHurt(dmg){if(!me.alive||me.inv>0||over||mode==='lobby')return;me.hp-=dmg;me.lastHurt=now();me.regenFrom=null;flashDmg();if(me.hp<=0){me.hp=0;me.alive=false;me.respawnAt=now()+2;me.kd=kills(myId);feed('You fell to your death');sfxDie();showDeath('You fell','Too high to jump. Use the stairs',2)}}
+function fallHurt(dmg){if(!me.alive||me.inv>0||over||mode==='lobby'||mode==='walk')return;me.hp-=dmg;me.lastHurt=now();me.regenFrom=null;flashDmg();if(me.hp<=0){me.hp=0;me.alive=false;me.respawnAt=now()+2;me.kd=kills(myId);feed('You fell to your death');sfxDie();showDeath('You fell','Too high to jump. Use the stairs',2)}}
 function hurtMe(dmg,owner,wi){if(!me.alive||me.inv>0||over)return;me.hp-=dmg;me.lastHurt=now();me.regenFrom=null;flashDmg();if(me.hp<=0){me.hp=0;me.alive=false;me.respawnAt=now()+2;me.k[owner]=(me.k[owner]|0)+1;me.kd=kills(myId);
  feed(`${nameOf(owner)} fireballed You`);sfxDie();showDeath(`${nameOf(owner)} got you`,`with the ${WEAP[wi].n}`,2)}}
 let deathT=0;
@@ -776,7 +778,7 @@ function hud(){const k=kills(myId),wi=Math.min(NL-1,k),w=WEAP[wi];const rl=me.rl
  $('hptx').textContent=Math.max(0,me.hp|0);$('hpi').style.width=Math.max(0,me.hp)+'%';
  const rows=all().map(p=>({id:p.id,n:p.id===myId?(me.name+' (you)'):p.name,k:kills(p.id),s:streak(p.id)})).sort((a,b)=>b.k-a.k||b.s-a.s);
  const ul=$('board');ul.textContent='';const hd=document.createElement('li');hd.className='hd';['Player','Kills','Streak'].forEach(x=>{const s=document.createElement('span');s.textContent=x;hd.append(s)});ul.append(hd);rows.slice(0,10).forEach(r=>{const li=document.createElement('li');if(r.id===myId)li.className='me';[r.n,r.k,r.s].forEach(x=>{const s=document.createElement('span');s.textContent=x;li.append(s)});ul.append(li)});
- const cd=$('code');cd.textContent='';if(mode==='online'){const b=document.createElement('b');b.textContent=roomCode;const t=document.createElement('span');t.textContent=OTH.size?`${OTH.size+1}/10 players`:'Waiting for friends';cd.append(b,t)}else if(mode==='bot')cd.textContent='Practice vs bots'}
+ const cd=$('code');cd.textContent='';if(mode==='online'){const b=document.createElement('b');b.textContent=roomCode;const t=document.createElement('span');t.textContent=OTH.size?`${OTH.size+1}/10 players`:'Waiting for friends';cd.append(b,t)}else if(mode==='bot')cd.textContent='Practice vs bots';else if(mode==='walk')cd.textContent='Playtest mode'}
 // minimap: a pre-drawn map for each level, centered on you; other players ping every 4 s if they are on your level, red dot when they fire
 const mm=$('mini'),mg=mm.getContext('2d');
 const MW={x0:-115,z0:-65,K:2.4};
@@ -860,13 +862,15 @@ function readName(){gameMode=$('gm').value==='ffa'?'ffa':'gun';store.set('gm',ga
 function resetWindows(){for(const w of WINS){w.broken=false;w.hp=3;w.mesh.visible=true}myBroken.clear()}
 function startPlay(){$('lobby').classList.remove('on');$('over').classList.remove('on');$('hud').classList.add('on');over=false;E=0;me.k={};me.kd=0;myShots=[];resetWindows();respawnMe();lastHud='';cv.focus();$('death').classList.remove('on');if(gameMode==='ffa'){me.alive=false;me.hp=0;showDeath('Pick your gun','Free for all. You can switch guns each time you respawn.',0)}else lockMouse()}
 function newRound(e){roundT=0;$('death').classList.remove('on');E=e;me.k={};me.kd=0;over=false;$('over').classList.remove('on');resetWindows();for(const o of OTH.values()){o.prevK={};if(o.bot){o.k={};o.e=E;o.kd=0}}respawnMe();announce('New round','Back to the Pistol Pipe')}
+// playtest mode: just you, no gun, no bots, no damage, so you can walk the map and check it
+$('bWalk').onclick=()=>{ac();readName();leave(true);mode='walk';myId='me';me.id='me';startPlay();VM.visible=false;document.body.classList.add('walk');announce('Playtest mode','Walk the map. No gun, no bots, no damage')};
 $('bBot').onclick=()=>{ac();readName();leave(true);mode='bot';myId='me';me.id='me';const n=+$('nb').value;for(let i=0;i<n;i++)makeBot(i);startPlay();announce('Practice vs '+n+(n>1?' bots':' bot'),gameMode==='gun'?'Kill your way up 8 levels, knife to win':'Pick a new gun every time you respawn')};
 $('bHost').onclick=()=>{ac();readName();leave(true);hostGame()};
 $('bJoin').onclick=()=>{ac();readName();const code=$('cd').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){netMsg('Room codes are 6 letters and numbers.');return}leave(true);joinGame(code)};
 $('cd').addEventListener('keydown',e=>{if(e.key==='Enter')$('bJoin').click()});
 $('bResume').onclick=()=>{$('pause').classList.remove('on');lockMouse()};
 $('bCopy').onclick=()=>{if(!roomCode||mode!=='online'){$('pcode').textContent='No room code in practice mode.';return}navigator.clipboard.writeText(roomCode).then(()=>$('pcode').textContent='Copied '+roomCode).catch(()=>$('pcode').textContent='Room code: '+roomCode)};
-function leave(silent){resetNet();for(const id of [...OTH.keys()])dropOther(id);roomCode='';for(const f of FBALL){f.on=false;f.s.visible=false}
+function leave(silent){VM.visible=true;document.body.classList.remove('walk');resetNet();for(const id of [...OTH.keys()])dropOther(id);roomCode='';for(const f of FBALL){f.on=false;f.s.visible=false}
  $('death').classList.remove('on');if(!silent){mode='lobby';$('hud').classList.remove('on');$('pause').classList.remove('on');$('over').classList.remove('on');$('lobby').classList.add('on');if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock()}}
 $('bLeave').onclick=()=>leave();$('bSpawn').onclick=()=>trySpawn();$('bLeave2').onclick=()=>leave();
 $('bRe').onclick=()=>{let m=E;for(const o of OTH.values())m=Math.max(m,o.e);newRound(m+1);lockMouse()};
@@ -887,7 +891,7 @@ function frame(nowMs){const dt=Math.min(.05,(nowMs-last)/1000);last=nowMs;const 
   if(me.rlUntil&&t>=me.rlUntil){me.rlUntil=0;me.ammo=w.mag}
   if(pressed('lookUp'))me.pitch=clamp(me.pitch+1.7*dt,-1.45,1.45);if(pressed('lookDown'))me.pitch=clamp(me.pitch-1.7*dt,-1.45,1.45);if(pressed('turnL'))me.yaw+=2.3*dt;if(pressed('turnR'))me.yaw-=2.3*dt;
   const ctrl=me.alive&&!over;
-  me.cr=ctrl&&(pressed('crouch')||touchCrouch());aiming=ctrl&&!w.melee&&(pressed('aim')||touchAim());
+  me.cr=ctrl&&(pressed('crouch')||touchCrouch());aiming=ctrl&&!w.melee&&mode!=='walk'&&(pressed('aim')||touchAim());
   const fw=(pressed('fwd')?1:0)-(pressed('back')?1:0)-joy.y,st=(pressed('right')?1:0)-(pressed('left')?1:0)+joy.x,mag=Math.min(1,Math.hypot(fw,st));
   sprinting=ctrl&&fw>.3&&!me.cr&&!aiming&&(pressed('sprint')||Math.hypot(joy.x,joy.y)>.97);
   const spd=(me.cr?5:aiming?6.5:sprinting?16:11)*(w.slow||1);
@@ -910,7 +914,7 @@ function frame(nowMs){const dt=Math.min(.05,(nowMs-last)/1000);last=nowMs;const 
   setVM(wi);adsT+=((aiming?1:0)-adsT)*Math.min(1,dt*14);vmKick=Math.max(0,vmKick-dt*6);vmSwing=Math.max(0,vmSwing-dt*3.5);
   const bob=Math.sin(t*(sprinting?14:9))*(sprinting?.03:.015)*(Math.hypot(me.vx,me.vz)>1?1:0);
   VM.position.set(.46*(1-adsT),-.44+.12*adsT+bob-vmKick*.03,-1.05+vmKick*.18-vmSwing*.4);VM.rotation.set(vmKick*.25-vmSwing*.9,sprinting?.5:0,vmSwing*.6);
-  const scoped=aiming&&w.scope&&adsT>.8;VM.visible=me.alive&&!scoped;$('scope').style.display=scoped?'block':'none';
+  const scoped=aiming&&w.scope&&adsT>.8;VM.visible=me.alive&&!scoped&&mode!=='walk';$('scope').style.display=scoped?'block':'none';
   // crosshair: shape per weapon, gap follows the real spread (moving, jumping, crouching, firing)
   const cls=scoped?'':(aiming&&!w.scope?'dot':w.xh);if(cls!==xhCls){xhCls=cls;XH.className=cls}
   const gap=Math.max(3,curSpread()*(innerHeight/2)/Math.tan(cam.fov*Math.PI/360)+(w.pel?w.ps*(innerHeight/2)/Math.tan(cam.fov*Math.PI/360):0));XH.style.setProperty('--g',gap.toFixed(1)+'px');

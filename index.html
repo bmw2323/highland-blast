@@ -194,7 +194,7 @@ const INNER=[
   [[290,360],[490,360],[O(.25)]],[[490,360],[490,525],[O(.5)]],[[285,525],[490,525]],[[455,525],[455,615],[O(.5,3.6)]],
   [[560,345],[560,570],[O(.5)]],[[560,570],[645,570]],[[645,570],[774,490],[O(.45)]],
   [[550,615],[645,615],[O(.5,3.6)]],[[550,615],[550,748]],[[645,570],[645,748],[O(.65)]]],
- [[[128,55],[128,215],[O(.125,3.2)]],[[128,215],[128,300],[O(.5,3.6)]],
+ [[[128,205],[128,215]],[[128,215],[128,300],[O(.5,3.6)]],
   [[330,50],[330,300],[O(.62)]],[[285,300],[480,300],[O(.25)]],[[480,300],[592,300],[O(.5,3.6)]],
   [[480,300],[545,615],[O(.12,3.6)]],[[395,560],[530,560],[O(.3,3.2)]],[[395,560],[395,615]],[[465,615],[545,615]],
   [[545,615],[881,645],[O(.25),O(.75)]],[[700,630],[700,748]]],
@@ -204,7 +204,9 @@ const INNER=[
 // a flight: bottom centre and top centre in plan px, width in px, heights at each end
 const mkF=(a,b,w,ea,eb,o={})=>{const ox=X(a[0]),oz=Z(a[1]),dx=X(b[0])-ox,dz=Z(b[1])-oz,Ln=Math.hypot(dx,dz);return Object.assign({ox,oz,ux:dx/Ln,uz:dz/Ln,L:Ln,w:w/S,ea,eb,a,b},o)};
 const FLIGHTS=[
- mkF([76.5,205],[76.5,95],99,0,9,{c:0x9c6b3e,n:14,core:1}),
+ // indoor stairwell (x 27-126, y 55-205 on every floor): from each floor the west lane goes up to a half landing at the north end,
+ // then the east lane comes back south to the next floor. West lane = up, east lane = down, on every floor
+ ...[[FH[2],0],[0,9],[9,FH[3]]].flatMap(([lo,hi])=>{const m=(lo+hi)/2;return[mkF([51.5,205],[51.5,95],48,lo,m,{c:0x9c6b3e,n:8,core:1}),mkF([76.5,95],[76.5,55],99,m,m,{c:0x9c6b3e,n:1,core:1,flat:1}),mkF([101.5,95],[101.5,205],48,m,hi,{c:0x9c6b3e,n:8,core:1})]}),
  mkF(FA[0],FA[1],FW,FH[2],0,{n:13,deck:1}),mkF(FB[0],FB[1],FW,0,9,{n:13,deck:1}),mkF(FC[0],FC[1],FW,9,FH[3],{n:14,deck:1}),
  mkF([500,880],[500,700],60,0,9,{c:0x1c1c1e,n:14})
 ];
@@ -212,7 +214,7 @@ const FLIGHTS=[
 const SPAWN=[[0,200,230],[0,500,235],[0,380,480],[0,845,660],[0,600,668],[0,620,420],
  [1,200,150],[1,505,235],[1,400,455],[1,760,640],[1,590,690],[1,615,450],[1,700,372],
  [2,220,150],[2,380,420],[2,700,450],[2,760,700],[2,640,330],
- [3,120,170],[3,400,250],[3,800,650],[3,700,420],
+ [3,160,250],[3,400,250],[3,800,650],[3,700,420],
  ['g',-225,275],['g',-250,600],['g',380,900],['g',700,980],['g',-50,-80]];
 const OSEG=[],OPB=[];
 const WEAP=[
@@ -305,11 +307,11 @@ const banner=(txt,bg,fg,font,w=512,h=256,border)=>tex(w,h,(g,W2,H2)=>{g.fillStyl
 const neon=(txt,col)=>tex(512,160,g=>{g.font='bold 74px Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=26;g.strokeStyle=col;g.lineWidth=6;g.strokeText(txt,256,82);g.fillStyle='#fff';g.fillText(txt,256,82)});
 
 /* ================= the house ================= */
-const rectP=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
-slab(BSHELL,FH[2]+.001,true,floorM);slab(BSHELL,FH[2]+CEIL[2],false,M(0xf6f4ef));
-slab(SHELL,.001,true,floorM);slab(SHELL,FH[1],true,floorM,[rectP(27,95,126,205)]);slab(SHELL,CEIL[0],false,M(0xf6f4ef),[rectP(27,95,126,205)]);
-slab(SHELL,TOP,false,M(0xf6f4ef));slab(SHELL,TOP+.2,true,M(0x55524e));slab(BSHELL,-.1,true,M(0x55524e));
-slab(TSHELL,FH[3]+.02,true,floorM);slab(TSHELL,FH[3]+CEIL[3],false,M(0xf6f4ef));slab(TSHELL,ROOF,true,M(0x3f7a5a));
+const rectP=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]],SH=rectP(27,55,127,205);
+slab(BSHELL,FH[2]+.001,true,floorM);slab(BSHELL,FH[2]+CEIL[2],false,M(0xf6f4ef),[SH]);
+slab(SHELL,.001,true,floorM,[SH]);slab(SHELL,FH[1],true,floorM,[SH]);slab(SHELL,CEIL[0],false,M(0xf6f4ef),[SH]);
+slab(SHELL,TOP,false,M(0xf6f4ef),[SH]);slab(SHELL,TOP+.2,true,M(0x55524e),[SH]);slab(BSHELL,-.1,true,M(0x55524e),[SH]);
+slab(TSHELL,FH[3]+.02,true,floorM,[SH]);slab(TSHELL,FH[3]+CEIL[3],false,M(0xf6f4ef));slab(TSHELL,ROOF,true,M(0x3f7a5a));
 [[0,[[545,251],[762,478],[650,525],[545,525]]],[0,[[515,525],[650,525],[650,612],[515,612]]],[1,[[550,256],[774,490],[645,570],[560,570],[560,285]]],[1,[[285,525],[455,525],[455,615],[285,615]]],[2,[[395,560],[530,560],[545,615],[395,615]]],[3,[[285,450],[560,450],[560,615],[285,615]]]].forEach(([f,p])=>slab(p,FH[f]+.04,true,tileM));
 for(let f=0;f<4;f++){const P=FOOT[f];P.forEach((p,i)=>wall(f,p,P[(i+1)%P.length],SHELLOPS[f][i]||[],true));INNER[f].forEach(w=>wall(f,w[0],w[1],w[2]||[]))}
 slab([[650,525],[762,478],[865,585],[910,750],[655,748],[655,612]],CEIL[0]-.05,false,dropM);
@@ -328,7 +330,8 @@ FLIGHTS.filter(F=>F.deck).forEach(F=>{const nx=-F.uz,nz=F.ux,lo=Math.min(F.ea,F.
  OSEG.push([tx+nx*F.w/2,tz+nz*F.w/2,tx-nx*F.w/2,tz-nz*F.w/2,lo,hi-.5])});
 // indoor rails at the stair core
 const irail=(f,a,b)=>{box(Math.min(X(a[0]),X(b[0]))-.1,Math.min(Z(a[1]),Z(b[1]))-.1,Math.max(X(a[0]),X(b[0]))+.1,Math.max(Z(a[1]),Z(b[1]))+.1,FH[f]+3,FH[f]+3.2,TRIM);SEG[f].push([X(a[0]),Z(a[1]),X(b[0]),Z(b[1])]);WP.push([X(a[0]),Z(a[1]),X(b[0]),Z(b[1]),FH[f],FH[f]+3.2])};
-irail(1,[27,205],[126,205]);irail(0,[128,55],[128,205]);irail(1,[128,95],[128,205]);
+{const yt=FH[3]+CEIL[3];[[[128,55],[128,205],.4],[[76.5,95],[76.5,205],.3]].forEach(([a,b,th])=>{box(X(a[0])-th/2,Z(a[1]),X(b[0])+th/2,Z(b[1]),FH[2],yt,WALLC);WP.push([X(a[0]),Z(a[1]),X(b[0]),Z(b[1]),FH[2],yt]);for(let f=0;f<4;f++)SEG[f].push([X(a[0]),Z(a[1]),X(b[0]),Z(b[1])])})}
+irail(2,[77,205],[126,205]);irail(3,[27,205],[76,205]);
 // outdoor rails (they block by height, so a rail on one deck never blocks the deck above or below)
 function orail(y,a,b,col=0x3f3a35,ht=2.3,block=true){const ax=X(a[0]),az=Z(a[1]),bx=X(b[0]),bz=Z(b[1]),L=Math.hypot(bx-ax,bz-az);const m=new THREE.Mesh(new THREE.BoxGeometry(L,.22,.22),M(col));m.position.set((ax+bx)/2,y+ht,(az+bz)/2);m.rotation.y=-Math.atan2(bz-az,bx-ax);WORLD.add(m);
  const n=Math.max(2,Math.round(L/3));for(let i=0;i<=n;i++){const t=i/n;box(ax+(bx-ax)*t-.08,az+(bz-az)*t-.08,ax+(bx-ax)*t+.08,az+(bz-az)*t+.08,y,y+ht,col)}if(block){OSEG.push([ax,az,bx,bz,y,y+ht]);WP.push([ax,az,bx,bz,y,y+ht])}}
@@ -402,7 +405,7 @@ for(let i=0,k=0;i<400&&k<45;i++){const x=-95+rnd()*250,z=-58+rnd()*110;if(nearPL
 const WHITE=0xeeebe4,BLK=0x232326,DARK=0x4a2f1f,RED=0xd42a2a;
 const bed=(f,a,b,sheet,h=1.9)=>{fb(f,a,b,0,h-.5,0x9a958c,1);fb(f,a,b,h-.5,h,sheet)};
 fb(0,[130,132],[172,214],0,4.3,0x7b3b2c,1);fb(0,[127,127],[177,219],4.3,4.55,0x6b4426);fb(0,[130,140],[170,208],4.55,8.25,0x7b3b2c);fb(0,[173,150],[175,198],5,7.4,0x121212);
-{const t=new THREE.Mesh(new THREE.ConeGeometry(1.7,6,8),M(0x2f5d34));t.position.set(X(70),3.6,Z(262));WORLD.add(t);fcyl(0,70,262,0,.6,1.9,0x9b2226,1,8);PB[0].push([X(70)-1.2,Z(262)-1.2,X(70)+1.2,Z(262)+1.2,0,6.6])}
+{const t=new THREE.Mesh(new THREE.ConeGeometry(1.7,6,8),M(0x2f5d34));t.position.set(X(52),3.6,Z(278));WORLD.add(t);fcyl(0,52,278,0,.6,1.9,0x9b2226,1,8);PB[0].push([X(52)-1.2,Z(278)-1.2,X(52)+1.2,Z(278)+1.2,0,6.6])}
 fb(0,[548,480],[585,520],0,6,0xe6e6e4,1);fb(0,[590,500],[645,522],0,3,0xd9d5cc,1);
 fb(0,[530,527],[585,552],0,1.8,0xffffff,1);fcyl(0,612,598,0,1.6,.7,0xffffff,1);fb(0,[625,528],[645,545],0,2.8,0xf4f4f2,1);
 fb(1,[600,525],[640,566],0,6,0xe6e6e4,1);fb(1,[565,530],[598,566],0,3,0xd9d5cc,1);
@@ -500,17 +503,21 @@ for(let i=0;i<14;i++){const px=-465,py=60+i*30;box(X(px)-.9,Z(py)-1.3,X(px)+.9,Z
  P.forEach((p,i)=>{const q=P[(i+1)%4],ax=X(p[0]),az=Z(p[1]),bx=X(q[0]),bz=Z(q[1]),L=Math.hypot(bx-ax,bz-az),n=Math.floor(L/1.6);for(let k=0;k<n;k++){const t=(k+.5)/n,m=new THREE.Mesh(bulbG,bulbM[k%4]);m.position.set(ax+(bx-ax)*t,y+10.6-Math.sin(t*Math.PI)*1.6,az+(bz-az)*t);WORLD.add(m)}})}
 // outside: lots of solid stuff to hide behind. The walk from the Apt #2 door to the street (x 375-450) and the front stair stay clear
 function gbox(px,py,w,d,h,c,y0=0){const x=X(px),z=Z(py),y=H(x,z)+y0,a=[x-w/2,z-d/2,x+w/2,z+d/2];OPB.push([...a,y,y+h]);FBX.push([...a,y,y+h]);WP.push([a[0],z,a[2],z,y,y+h],[x,a[1],x,a[3],y,y+h]);box(a[0],a[1],a[2],a[3],y,y+h,c);return y}
-function car2(x,z,ang,c,big){const y=Math.min(H(x,z),H(x+Math.sin(ang)*6,z+Math.cos(ang)*6),H(x-Math.sin(ang)*6,z-Math.cos(ang)*6)),hl=big?8.5:7.4,hw=big?3.4:3,ht=big?7:4.5,g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ang;
- const bx=(x0,z0,x1,z1,y0,y1,col)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),col.isMaterial?col:M(col));m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g.add(m)};
- if(big){bx(-hw,-hl,hw,hl,.9,ht,c);bx(-hw-.02,-hl+.6,hw+.02,-hl+3,4,5.6,0x26303c);bx(-hw*.9,hl,hw*.9,hl+.05,3.6,5.8,0x26303c)}
- else{bx(-hw,-hl,hw,hl,.9,2.9,c);bx(-hw*.88,-hl*.5,hw*.88,hl*.45,2.9,4.5,0x26303c);bx(-hw*.9,-hl*.48,hw*.9,hl*.43,3.1,4.3,c)}
- [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bx(a*hw-.4,b*hl*.62-1.2,a*hw+.4,b*hl*.62+1.2,0,1.6,0x141414));bx(-hw*.7,hl,-hw*.35,hl+.03,2.1,2.5,B(0xfff4c2));bx(hw*.35,hl,hw*.7,hl+.03,2.1,2.5,B(0xfff4c2));WORLD.add(g);
- const C=[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl]].map(([lx,lz])=>[x+lx*Math.cos(ang)+lz*Math.sin(ang),z-lx*Math.sin(ang)+lz*Math.cos(ang)]);
- C.forEach((p,i)=>{const q=C[(i+1)%4];OSEG.push([p[0],p[1],q[0],q[1],y,y+ht]);WP.push([p[0],p[1],q[0],q[1],y+.5,y+ht])})}
+// ground height for parked things: the street surface sits a little above the grass under it
+const gH=(x,z)=>H(x,z)+(nearPL(STR,x,z).d<11.5?.4:0);
+function car2(x,z,ang,c,big){const hl=big?8.6:7.4,hw=big?3.3:3,ht=big?6:4.3,sx=Math.sin(ang),sz=Math.cos(ang),yf=gH(x+sx*hl*.7,z+sz*hl*.7),yb=gH(x-sx*hl*.7,z-sz*hl*.7),y=(yf+yb)/2,g=new THREE.Group();
+ g.position.set(x,y,z);g.rotation.order='YXZ';g.rotation.y=ang;g.rotation.x=-Math.atan2(yf-yb,hl*1.4);
+ const bx=(x0,z0,x1,z1,y0,y1,col)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),col.isMaterial?col:M(col));m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g.add(m)},G=0x1e2833,K=0x151515;
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bx(a*hw-(a>0?.45:-.05),b*hl*.66-1.1,a*hw+(a>0?.05:.45),b*hl*.66+1.1,0,1.5,K));
+ if(big){bx(-hw,-hl,hw,hl,.7,3.2,c);bx(-hw*.94,hl*.02,hw*.94,hl*.62,3.2,5.4,G);bx(-hw*.9,hl*.06,hw*.9,hl*.58,5.4,5.8,c);bx(-hw,-hl,-hw+.25,hl*.02,3.2,4.3,c);bx(hw-.25,-hl,hw,hl*.02,3.2,4.3,c);bx(-hw,-hl,hw,-hl+.25,3.2,4.3,c)}
+ else{bx(-hw,-hl,hw,hl,.7,2.5,c);bx(-hw*.9,-hl*.32,hw*.9,hl*.3,2.5,3.8,G);bx(-hw*.86,-hl*.27,hw*.86,hl*.25,3.8,4.1,c)}
+ bx(-hw*.75,hl,-hw*.35,hl+.04,1.6,2.1,B(0xfff4c2));bx(hw*.35,hl,hw*.75,hl+.04,1.6,2.1,B(0xfff4c2));bx(-hw*.8,-hl-.04,-hw*.4,-hl,1.6,2,B(0xff3030));bx(hw*.4,-hl-.04,hw*.8,-hl,1.6,2,B(0xff3030));bx(-hw-.02,hl-.3,hw+.02,hl+.15,.6,1.1,0x777777);bx(-hw-.02,-hl-.15,hw+.02,-hl+.3,.6,1.1,0x777777);WORLD.add(g);
+ const C=[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl]].map(([lx,lz])=>[x+lx*sz+lz*sx,z-lx*sx+lz*sz]),y0=Math.min(yf,yb);
+ C.forEach((p,i)=>{const q=C[(i+1)%4];OSEG.push([p[0],p[1],q[0],q[1],y0,y0+ht+.6]);WP.push([p[0],p[1],q[0],q[1],y0+.5,y0+ht])})}
 // parked along Highland Pl: segment i to i+1 of the street, t along it, side 1 = house side, -1 = far side
 function park(i,t,side,c,big){const a=STR[i],b=STR[i+1],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l;let nx=-uz,nz=ux;const mx=a.x+dx*t,mz=a.z+dz*t;if(Math.hypot(mx+nx-39,mz+nz-28)>Math.hypot(mx-nx-39,mz-nz-28)){nx=-nx;nz=-nz}
  car2(mx+nx*7*side,mz+nz*7*side,Math.atan2(ux,uz),c,big)}
-park(17,.45,1,0x8a1f1f);park(16,.5,1,0x1f3f7a);park(18,.55,-1,0x2e2e30);park(15,.45,-1,0xc9b037);park(19,.4,1,0xdedede,1);park(16,.2,-1,0x3b6b4a);
+park(17,.45,1,0x8a1f1f);park(16,.5,1,0x1f3f7a);park(18,.55,-1,0x2e2e30);park(15,.45,-1,0xc9b037);park(16,.75,-1,0x3b6b4a);park(18,.6,1,0xdedede);
 // front lawn west of the walk
 dieTable('g',330,790,1);{[[300,905],[300,935]].forEach(([px,py],i)=>{const x=X(px),z=Z(py),y=H(x,z);cyl(x,y+1.6,z,1.1,3.2,i?0x3a6a3a:0x2a2a2a,8);OPB.push([x-1.1,z-1.1,x+1.1,z+1.1,y,y+3.2]);FBX.push([x-1.1,z-1.1,x+1.1,z+1.1,y,y+3.2])})}
 // front pad east of the stair: two cars
@@ -537,7 +544,7 @@ fb(3,[420,120],[530,190],0,2.7,0x1d6b3a,1);fb(3,[414,114],[536,196],2.7,2.95,0x5
 fb(3,[430,250],[525,272],0,3.7,0x5a3a24,1);fb(3,[425,245],[530,277],3.7,3.95,0x2a1a10);[445,475,505].forEach(x=>fcyl(3,x,292,0,2.6,.55,0x222222,1,8));
 fb(3,[205,300],[228,326],0,5.8,0x111111,1);fb(3,[205,395],[228,421],0,5.8,0x111111,1);fb(3,[520,60],[548,88],0,6.2,0x7a2a8a,1);fb(3,[525,210],[555,240],0,6.5,0xdedede,1);
 pong(3,320,395);keg(3,500,410);keg(3,525,410);fb(3,[250,420],[300,445],0,3.2,0x8a6a42,1);
-fb(3,[40,70],[130,160],0,1.8,0xf2f2f2,1);fb(3,[40,62],[130,72],0,4.2,0x5a3a24,1);fb(3,[150,60],[196,82],0,3.6,0xc08a55,1);fb(3,[60,240],[120,290],0,2.4,0x2a2a6b,1);
+fb(3,[135,215],[195,290],0,1.8,0xf2f2f2,1);fb(3,[135,288],[195,298],0,4.2,0x5a3a24,1);fb(3,[150,60],[196,82],0,3.6,0xc08a55,1);fb(3,[140,95],[195,130],0,2.4,0x2a2a6b,1);
 fb(3,[300,520],[380,605],0,1.8,0xf2f2f2,1);fb(3,[300,600],[380,612],0,4,0x5a3a24,1);fb(3,[440,470],[470,525],0,7,0x333333,1);fb(3,[485,545],[545,565],0,1.6,0x222222,1);fcyl(3,470,585,0,4.5,1.3,0x8a1f1f,1,10);
 // roof balcony: hot tub, lounge chairs, grill, planters
 fcyl(3,800,610,0,2.8,4.6,0x6b4a2e,1,20);cyl(X(800),FH[3]+2.6,Z(610),4.2,.1,0x46c8ff,20);[[650,650],[690,650]].forEach(([x,y])=>fb(3,[x,y],[x+28,y+70],0,1.4,0xffffff,1));
@@ -604,10 +611,11 @@ const streak=id=>{const p=id===myId?me:OTH.get(id);if(!p)return 0;if(p===me||p.b
 /* ================= world queries ================= */
 function stairAt(x,z,y){let best=null,bd=2.6;for(const F of FLIGHTS){const dx=x-F.ox,dz=z-F.oz,sp=dx*F.ux+dz*F.uz,t=-dx*F.uz+dz*F.ux;if(sp<0||sp>F.L||Math.abs(t)>F.w/2)continue;const e=F.ea+(F.eb-F.ea)*sp/F.L,d=Math.abs(e-y);if(d<bd){bd=d;best=e}}return best}
 const inFoot=(x,z,y)=>poly(FOOT[lvOf(y)],PX(x),PY(z));
-const inCore=(x,z,y)=>y>-4.4&&y<15&&x>X(27)&&x<X(126)&&z>Z(95)&&z<Z(205);
+const inCore=(x,z)=>x>X(27)&&x<X(126)&&z>Z(55)&&z<Z(205);
+const flightE=(F,x,z)=>{const dx=x-F.ox,dz=z-F.oz,sp=dx*F.ux+dz*F.uz,t=-dx*F.uz+dz*F.ux;return(sp<-.05||sp>F.L+.05||Math.abs(t)>F.w/2)?null:F.ea+(F.eb-F.ea)*clamp(sp/F.L,0,1)};
 const inNbr=(x,z,y)=>NBR.find(n=>y<n.top&&poly(n.p,PX(x),PY(z)));
-function floorAt(x,z,y){const st=stairAt(x,z,y);if(st!==null)return st;if(inFoot(x,z,y))return FH[lvOf(y)];let b=H(x,z);const px=PX(x),py=PY(z);for(const d of DECKS){if(d.y<=y+.45&&d.y>b&&poly(d.p,px,py)&&!(d.hole&&poly(d.hole,px,py)))b=d.y}return b}
-function ceilAt(x,z,y){if(inCore(x,z,y))return TOP;if(inFoot(x,z,y)){const l=lvOf(y);return FH[l]+CEIL[l]}let c=999;const px=PX(x),py=PY(z);for(const d of DECKS){if(d.y>y+1&&d.y-.5<c&&poly(d.p,px,py)&&!(d.hole&&poly(d.hole,px,py)))c=d.y-.5}return c}
+function floorAt(x,z,y){const st=stairAt(x,z,y);if(st!==null)return st;if(inCore(x,z)){let b=FH[2];for(const F of FLIGHTS){if(!F.core)continue;const e=flightE(F,x,z);if(e!==null&&e<=y+.45&&e>b)b=e}return b}if(inFoot(x,z,y))return FH[lvOf(y)];let b=H(x,z);const px=PX(x),py=PY(z);for(const d of DECKS){if(d.y<=y+.45&&d.y>b&&poly(d.p,px,py)&&!(d.hole&&poly(d.hole,px,py)))b=d.y}return b}
+function ceilAt(x,z,y){if(inCore(x,z)){let c=FH[3]+CEIL[3];for(const F of FLIGHTS){if(!F.core)continue;const e=flightE(F,x,z);if(e!==null&&e>y+1&&e-.35<c)c=e-.35}return c}if(inFoot(x,z,y)){const l=lvOf(y);return FH[l]+CEIL[l]}let c=999;const px=PX(x),py=PY(z);for(const d of DECKS){if(d.y>y+1&&d.y-.5<c&&poly(d.p,px,py)&&!(d.hole&&poly(d.hole,px,py)))c=d.y-.5}return c}
 function support(o){let base=floorAt(o.x,o.z,o.y);const L=inFoot(o.x,o.z,o.y)?PB[lvOf(o.y)]:OPB;for(const b of L){if(o.x>b[0]&&o.x<b[2]&&o.z>b[1]&&o.z<b[3]&&b[5]<=o.y+.4&&b[5]>base)base=b[5]}return base}
 function pushSeg(o,s,r){const dx=s[2]-s[0],dz=s[3]-s[1],l2=dx*dx+dz*dz||1e-6;const t=clamp(((o.x-s[0])*dx+(o.z-s[1])*dz)/l2,0,1),cx=s[0]+t*dx,cz=s[1]+t*dz;let ex=o.x-cx,ez=o.z-cz,d=Math.hypot(ex,ez);if(d<r){if(d<1e-5){ex=-dz;ez=dx;d=Math.hypot(ex,ez)}o.x=cx+ex/d*r;o.z=cz+ez/d*r}}
 function collide(o){const lv=lvOf(o.y),feet=o.y,head=o.y+o.h;
@@ -621,9 +629,9 @@ function phys(o,dt){const base=support(o);if(o===me){if(!o.og)o.fallTop=Math.max
  if(o===me&&o.og&&o.fallTop!=null){const d=o.fallTop-o.y;o.fallTop=null;if(d>10)fallHurt(Math.round((d-10)*3.4))}
  const c=ceilAt(o.x,o.z,o.y);if(o.y+o.h>c){o.y=Math.max(base,c-o.h);if(o.vy>0)o.vy=0}
  o.lvl=lvOf(o.y)}
-function fireballFloorCeil(x,y,z){if(inCore(x,z,y))return[0,TOP];if(inFoot(x,z,y)){const l=lvOf(y);return[FH[l],FH[l]+CEIL[l]]}const n=inNbr(x,z,y);if(n)return[n.top,999];
+function fireballFloorCeil(x,y,z){if(inCore(x,z))return[FH[2],FH[3]+CEIL[3]];if(inFoot(x,z,y)){const l=lvOf(y);return[FH[l],FH[l]+CEIL[l]]}const n=inNbr(x,z,y);if(n)return[n.top,999];
  let f=H(x,z),c=999;const px=PX(x),py=PY(z);for(const d of DECKS){if(!poly(d.p,px,py)||(d.hole&&poly(d.hole,px,py)))continue;if(d.y<=y&&d.y>f)f=d.y;else if(d.y>y&&d.y-.5<c)c=d.y-.5}return[f,c]}
-function blocked(ax,ay,az,bx,by,bz){if(lvOf(ay)!==lvOf(by)&&inFoot(ax,az,ay)&&inFoot(bx,bz,by))return true;for(const w of WP){const t=segT(ax,az,bx,bz,w[0],w[1],w[2],w[3]);if(t!==null){const y=ay+(by-ay)*t;if(y>=w[4]&&y<=w[5])return true}}return false}
+function blocked(ax,ay,az,bx,by,bz){if(lvOf(ay)!==lvOf(by)&&inFoot(ax,az,ay)&&inFoot(bx,bz,by)&&!(inCore(ax,az)&&inCore(bx,bz)))return true;for(const w of WP){const t=segT(ax,az,bx,bz,w[0],w[1],w[2],w[3]);if(t!==null){const y=ay+(by-ay)*t;if(y>=w[4]&&y<=w[5])return true}}return false}
 function capDist(px,py,pz,x,feet,z,cr){const y=clamp(py,feet+.4,feet+(cr?2.4:5));return Math.hypot(px-x,py-y,pz-z)}
 const spawnY=s=>s[0]==='g'?H(X(s[1]),Z(s[2])):FH[s[0]];
 function spawnPoint(){let best=SPAWN[0],bd=-1;for(const s of SPAWN){const x=X(s[1]),z=Z(s[2]),sy=spawnY(s);let d=999;for(const o of OTH.values()){if(!o.alive)continue;d=Math.min(d,Math.hypot(o.x-x,o.z-z,(o.y-sy)*2))}d+=Math.random()*14;if(d>bd){bd=d;best=s}}return best}
@@ -688,7 +696,7 @@ function stepFire(dt){for(const f of FBALL){if(!f.on)continue;f.life-=dt;if(f.li
 /* ================= practice bots ================= */
 const BOTN=['Chad','Brock','Tucker','Brad','Trent','Kyle','Hunter','Colt','Gunnar'];
 function makeBot(i){const b=newOther('bot'+i,BOTN[i]+' (bot)',i+2);Object.assign(b,{bot:true,lvl:0,vy:0,og:true,h:H_ST,cd:1,seeT:0,path:[],wp:null,stuckT:0,lx:0,lz:0,str:1,strT:0,bq:[],inv:0,ammo:99,tgt:null,sel:Math.floor(Math.random()*(NL-1)),kd:0});placeAt(b,SPAWN[(i*5+3)%SPAWN.length]);b.rx=b.x;b.rz=b.z;b.ry=b.y;b.init=true;return b}
-const STAIRUP=[[100,255],[100,210],[100,120],[100,85],[165,75]];
+const STAIRUP=[[51,255],[51,212],[51,110],[76,75],[101,110],[101,212],[101,255]];
 function botStep(b,dt){const t=now();b.inv=Math.max(0,b.inv-dt);if(!b.alive){if(t>b.respawnAt){placeAt(b,spawnPoint());b.hp=100;b.alive=true;b.inv=1.5;b.path=[];b.wp=null;b.sel=Math.floor(Math.random()*(NL-1))}return}
  if(b.lastHurt&&t-b.lastHurt>5&&b.hp<100)b.hp=Math.min(100,b.hp+20*dt);
  const cands=all().filter(p=>p!==b&&p.alive&&!(p.id!==myId&&!OTH.get(p.id)));let tgt=null,td=1e9;

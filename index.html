@@ -10,7 +10,7 @@
 /* Highland Blast: house party arcade. Eggplant smoke, flame orange, ember yellow, glass teal. Bungee signage + Rubik. */
 :root{--plum:#24112e;--smoke:#3b2550;--lilac:#cbb8e6;--flame:#ff6a13;--ember:#ffc93c;--glass:#5fd3c0;--cream:#f7eedd;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--plum);color:var(--cream);font:16px/1.45 Rubik,system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:var(--plum);color:var(--cream);font:16px/1.45 Rubik,system-ui,sans-serif}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 #hud{position:fixed;inset:0;pointer-events:none;display:none}#hud.on{display:block}
 #tl{position:absolute;left:14px;top:12px;max-width:min(46vw,300px)}
@@ -194,10 +194,12 @@ const INNER=[
   [[290,360],[490,360],[O(.25)]],[[490,360],[490,525],[O(.5)]],[[285,525],[490,525]],[[455,525],[455,615],[O(.5,3.6)]],
   [[560,345],[560,570],[O(.5)]],[[560,570],[645,570]],[[645,570],[774,490],[O(.45)]],
   [[550,615],[645,615],[O(.5,3.6)]],[[550,615],[550,748]],[[645,570],[645,748],[O(.65)]]],
- [[[128,205],[128,215]],[[128,215],[128,300],[O(.5,3.6)]],
-  [[330,50],[330,300],[O(.62)]],[[285,300],[480,300],[O(.25)]],[[480,300],[592,300],[O(.5,3.6)]],
-  [[480,300],[545,615],[O(.12,3.6)]],[[395,560],[530,560],[O(.3,3.2)]],[[395,560],[395,615]],[[465,615],[545,615]],
-  [[545,615],[881,645],[O(.25),O(.75)]],[[700,630],[700,748]]],
+ // Apt #1, traced from the -1 Level blueprint: entry by the street door, bed area, living room with the bump, dining and kitchen,
+ // bath, a long entry hall and mechanical room along the deck wall, storage rooms at the south end
+ [[[128,205],[170,205]],[[170,205],[170,300],[O(.45,3.4)]],
+  [[275,50],[275,281],[O(.72,3.6)]],[[285,281],[433,281],[O(.3,5)]],[[433,281],[489,281]],[[489,281],[598,281],[O(.5,3.6)]],
+  [[489,281],[556,615],[O(.15,3.6),O(.6,3.6)]],[[366,534],[445,534],[O(.6,3)]],[[366,534],[366,615]],[[445,534],[445,615]],[[465,615],[545,615]],
+  [[545,615],[881,645],[O(.25),O(.75)]],[[645,632],[645,748]]],
  [[[200,50],[200,300],[O(.5)]],[[285,450],[560,450],[O(.25),O(.75)]],[[420,450],[420,615]]]
 ];
 // stair flights. Two flights can share a footprint (scissor stairs); you ride the one closest to your height
@@ -213,7 +215,7 @@ const FLIGHTS=[
 // spawns: [level or 'g' for ground, plan px x, plan px y]
 const SPAWN=[[0,200,230],[0,500,235],[0,380,480],[0,845,660],[0,600,668],[0,620,420],
  [1,200,150],[1,505,235],[1,400,455],[1,760,640],[1,590,690],[1,615,450],[1,700,372],
- [2,220,150],[2,380,420],[2,700,450],[2,760,700],[2,640,330],
+ [2,220,190],[2,330,470],[2,700,450],[2,780,700],[2,600,370],
  [3,160,250],[3,400,250],[3,800,650],[3,700,420],
  ['g',-225,275],['g',-250,600],['g',380,900],['g',700,980],['g',-50,-80]];
 const OSEG=[],OPB=[];
@@ -394,7 +396,7 @@ for(let i=0;i<FENCE.length-1;i++){const a=FENCE[i],b=FENCE[i+1],L=Math.hypot(b.x
  for(let j=0;j<n;j++){const t0=j/n,t1=(j+1)/n,xa=a.x+(b.x-a.x)*t0,za=a.z+(b.z-a.z)*t0,xb=a.x+(b.x-a.x)*t1,zb=a.z+(b.z-a.z)*t1,ha=H(xa,za+.5),hb=H(xb,zb+.5);[1.6,3.6].forEach(y=>{const m=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(xb-xa,zb-za),.18,.12),M(0x7a5a3a));m.position.set((xa+xb)/2,(ha+hb)/2+y,(za+zb)/2);m.rotation.y=-Math.atan2(zb-za,xb-xa);m.rotation.z=Math.atan2(hb-ha,Math.hypot(xb-xa,zb-za));WORLD.add(m)})}}
 // play area: just the lot, from the gorge fence to the far side of Highland Pl. A hedge marks the edge; the houses past it are scenery
 const RD=STR.filter(p=>p.x>-50&&p.x<45&&p.z<160),ROFF=RD.map((p,i)=>{const a=RD[Math.max(0,i-1)],b=RD[Math.min(RD.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;let nx=-(b.z-a.z)/l,nz=(b.x-a.x)/l;if(Math.hypot(p.x+nx-39,p.z+nz-28)<Math.hypot(p.x-nx-39,p.z-nz-28)){nx=-nx;nz=-nz}return[p.x+nx*14,p.z+nz*14]});
-const PLAY=[[-48,-18],[20,-18],[48,0],[80,34],[86,60],[92,59],[84,84],[55,104],...ROFF];
+const PLAY=[[-48,-18],[20,-18],[48,0],[80,34],[86,60],[92,59],[84,84],[55,104],...ROFF];window.__PLAY=PLAY;
 for(let i=5;i<PLAY.length;i++){const a=PLAY[i],b=PLAY[(i+1)%PLAY.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);OSEG.push([a[0],a[1],b[0],b[1],-300,300]);
  for(let d=0;d<L;d+=3.2){const x=a[0]+(b[0]-a[0])*d/L,z=a[1]+(b[1]-a[1])*d/L,h=H(x,z);const m=new THREE.Mesh(new THREE.BoxGeometry(3.6,3.4,2.2),M(d%6.4<3.2?0x3d6b34:0x467a3a));m.position.set(x,h+1.5,z);m.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);WORLD.add(m)}}
 // trees in the gorge and along the lot
@@ -537,6 +539,16 @@ gbox(110,660,4,4,1.6,0x9a7a52);gbox(110,660,4,4,1.6,0x8a6a42,1.6);
 // behind the house, between the house and the gorge fence: a wrecked car and a woodpile
 car2(X(150),Z(-60),Math.PI/2+.25,0x6e6a5a);gbox(-300,-60,8,3,3.5,0x6b4a2e);gbox(-300,-60,7,2.4,1.2,0x5a3a22,3.5);
 [[600,770],[690,772],[780,775],[870,778],[-60,560],[-200,560],[-300,40],[-120,40],[200,20],[540,140],[620,250],[1040,820],[1060,880],[-440,600]].forEach(([x,y],i)=>bush(x,y,.8+((i*37)%10)/20));
+// basement (Apt #1) furniture, placed by the rooms on the blueprint
+fb(2,[30,284],[95,298],0,1.5,0x6b4426,1);fb(2,[135,262],[165,296],0,5.5,0x5a3a24,1);
+bed(2,[185,62],[262,150],0x3b5b8a);fb(2,[228,236],[270,272],0,3.4,0xc08a55,1);fb(2,[140,215],[160,232],0,2.5,0x222326,1);
+couch(2,[300,64],[425,98],0x3a3f6b,'n');couch(2,[300,98],[332,200],0x3a3f6b,'w');fb(2,[350,130],[410,165],0,1.5,0x6b4426,1);fb(2,[330,246],[430,258],0,5.4,0x222326,1);pong(2,450,170);
+fb(2,[310,360],[410,420],0,2.6,0x6b4426,1);[[300,375],[300,405],[420,375],[420,405]].forEach(([x,y])=>fb(2,[x-8,y-8],[x+8,y+8],0,1.6,0x3a2a1e,1));
+fb(2,[468,420],[500,528],0,3.1,0xd8d2c4,1);fb(2,[432,398],[462,424],0,6.5,0xdedede,1);fb(2,[395,470],[455,505],0,3.1,0xd8d2c4,1);
+fb(2,[372,590],[440,612],0,1.6,0xffffff,1);fcyl(2,428,552,0,1.6,.7,0xffffff,1);
+fb(2,[560,300],[600,320],0,3.2,0x2a2a2a,1);fcyl(2,560,360,0,3.8,1,0x8a1f1f,1,10);
+fb(2,[600,520],[655,580],0,6,0x8a8a8a,1);fcyl(2,700,560,0,5.5,1.2,0xb0b0b0,1,12);fb(2,[560,575],[600,605],0,3.4,0xf2f2f2,1);
+fb(2,[560,660],[605,705],0,4.2,0x8a6a42,1);fb(2,[575,710],[615,742],0,2.8,0x9a7a52,1);fb(2,[700,690],[745,735],0,5,0x8a6a42,1);fb(2,[820,662],[880,676],0,6.5,0x5a5a5a,1);fb(2,[760,720],[800,745],0,3,0x9a7a52,1);
 // penthouse: big stuff to fight around
 couch(3,[230,90],[380,125],0x3a3f6b,'n');couch(3,[230,125],[262,235],0x3a3f6b,'w');fb(3,[290,160],[350,195],0,1.5,0x6b4426,1);
 fb(3,[300,300],[420,314],0,5.6,0x222326,1);fb(3,[315,296],[405,300],1.6,5.2,0x0e1a2a);
@@ -862,7 +874,9 @@ let roundT=0;function checkOver(){if(roundT&&now()>roundT){roundT=0;let m=E;for(
 function checkOverOld(){if(over)return;for(const p of all()){if(kills(p.id)>=MODES[gameMode].limit){over=true;const win=p.id===myId;$('otitle').textContent=win?'You win':`${nameOf(p.id)} wins`;$('otext').textContent=win?(gameMode==='gun'?'Knife kill to close it out. Run it back?':`First to ${MODES.ffa.limit} kills. Run it back?`):(gameMode==='gun'?`They cleared all ${NL} levels first. You finished on the ${WEAP[wOf(myId)].n}.`:`They hit ${MODES.ffa.limit} kills first. You had ${kills(myId)}.`);$('over').classList.add('on');if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();return}}}
 function trackKills(){for(const o of OTH.values()){for(const id of Object.keys(o.k)){const n=o.k[id]|0,p=o.prevK[id]|0;if(o.e===E&&n>p){if(id===myId){const w=wOf(myId);announce(`You got ${o.name}`,gameMode==='ffa'?`Streak ${streak(myId)}`:w<NL-1?`Up next: ${WEAP[w].n}`:'Knife time. One stab wins it');feed(`You fireballed ${o.name}`)}else feed(`${nameOf(id)} fireballed ${o.name}`)}}o.prevK={...o.k}}}
 
-window.__hb={X,Z,PX,PY,H,floorAt,ceilAt,support,collide,phys,stairAt,inFoot,me,OSEG,OPB,WINS,PB,lvOf,FH,FOOT,DECKS,FLIGHTS,OTH,H_ST,JUMPV,poly};
+// a sideways trackpad swipe would make the browser go Back and drop you out of the game
+addEventListener('wheel',e=>{if(e.target===cv||Math.abs(e.deltaX)>Math.abs(e.deltaY))e.preventDefault()},{passive:false});
+window.__hb={SEG,X,Z,PX,PY,H,floorAt,ceilAt,support,collide,phys,stairAt,inFoot,me,OSEG,OPB,WINS,PB,lvOf,FH,FOOT,DECKS,FLIGHTS,OTH,H_ST,JUMPV,poly};
 /* ================= main loop ================= */
 let last=performance.now(),sized='',miniT=0;
 function resize(){const w=innerWidth,h=innerHeight,key=w+'x'+h+'q'+SET.q;if(key===sized)return;sized=key;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5)*QUAL[SET.q]);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();vmCam.aspect=w/h;vmCam.updateProjectionMatrix()}

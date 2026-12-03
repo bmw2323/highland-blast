@@ -168,11 +168,12 @@ const SHELL=[[25,50],[350,50],[400,100],[865,585],[910,750],[540,748],[540,655],
 const BSHELL=[[25,50],[350,50],[400,100],[505,105],[510,185],[496,200],[865,585],[910,750],[540,748],[540,655],[465,658],[465,615],[285,615],[285,300],[25,300]];
 const TSHELL=[[25,50],[350,50],[400,100],[560,267],[560,615],[465,615],[285,615],[285,350],[240,350],[200,302],[25,300]];
 const FOOT=[SHELL,SHELL,BSHELL,TSHELL];
-const DECK=[[505,206],[540,205],[945,545],[1000,742],[910,750],[865,585]];
-const ROOFDECK=[[505,206],[540,205],[945,545],[1000,742],[910,750],[560,749],[560,267]];
-// gorge-side stair tower: two lanes (x 900-928 and 928-956) between y 590 and 700, a half-level landing at the south tip,
-// so every deck (basement, Apt #2, Apt #3, roof) gets on and off at the open north end
-const SRECT=[[864,590],[958,590],[1000,742],[910,750]],TIP=[[896,700],[988,700],[1000,742],[910,750]],MID=[(FH[2]+0)/2,4.5,14];
+const DECK=[[505,206],[572,167],[977,507],[1000,742],[910,750],[865,585]];
+const ROOFDECK=[[505,206],[572,167],[977,507],[1000,742],[910,750],[560,749],[560,267]];
+// gorge-side deck stairs: three separate straight flights, never stacked on top of each other, so nothing can clip.
+// basement deck -> Apt #2 deck and Apt #2 deck -> Apt #3 deck run along the outer edge; Apt #3 deck -> roof runs along the east end
+const PATH=(a,b,w)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l,h=w/2;return[[a[0]-uz*h,a[1]+ux*h],[b[0]-uz*h,b[1]+ux*h],[b[0]+uz*h,b[1]-ux*h],[a[0]+uz*h,a[1]-ux*h]]};
+const FA=[[587.2,218.9],[721.1,331.5]],FB=[[755.6,360.4],[889.6,473]],FC=[[948.5,525],[965.6,699]],FW=45;
 const LANDING=[[465,658],[540,655],[540,700],[465,700]];
 const CORE=[[27,55],[126,55],[126,205],[27,205]];
 const W=(t,w=3,lo=2.2,hi=6.9)=>[t,w,lo,hi,'w'],O=(t,w=4.2)=>[t,w,0,DW,'d'],OX=(t,w=3.6)=>[t,w,0,DW,'x'];
@@ -183,12 +184,12 @@ const SHELLOPS=[
  {0:[W(.3),W(.55),W(.8)],1:[W(.5,2.5)],2:[W(.25,3,1.2,7.6),W(.6,3,1.2,7.6),W(.9,3,1.2,7.6)],3:[OX(.2,5),W(.45,4,1.2,7.6),OX(.7,5)],4:[W(.5)],5:[W(.3),W(.7)],6:[W(.3),W(.7)],8:[W(.5,2.5)],9:[W(.3),W(.7)],10:[W(.3),W(.7)]}
 ];
 const INNER=[
- [[[128,55],[128,215]],
+ [[[128,205],[128,215]],
   [[345,185],[415,115]],[[345,185],[345,295],[O(.35)]],[[345,295],[545,295],[O(.55)]],[[545,251],[545,295]],
   [[285,352],[470,352],[O(.25)]],[[470,352],[470,560],[O(.42)]],[[285,560],[470,560]],
   [[545,345],[545,525],[O(.5)]],[[515,525],[650,525]],[[515,525],[515,612],[O(.4,3.6)]],[[650,525],[650,612]],
   [[465,615],[655,615],[O(.14,3.6)]],[[655,612],[655,748],[O(.5)]],[[650,525],[762,478],[O(.5)]]],
- [[[128,55],[128,215],[O(.125,3.2)]],
+ [[[128,205],[128,215]],
   [[360,175],[412,113]],[[360,175],[360,285]],[[360,285],[550,285],[O(.53)]],[[550,256],[550,285]],
   [[290,360],[490,360],[O(.25)]],[[490,360],[490,525],[O(.5)]],[[285,525],[490,525]],[[455,525],[455,615],[O(.5,3.6)]],
   [[560,345],[560,570],[O(.5)]],[[560,570],[645,570]],[[645,570],[774,490],[O(.45)]],
@@ -200,19 +201,19 @@ const INNER=[
  [[[200,50],[200,300],[O(.5)]],[[285,450],[560,450],[O(.25),O(.75)]],[[420,450],[420,615]]]
 ];
 // stair flights. Two flights can share a footprint (scissor stairs); you ride the one closest to your height
+// a flight: bottom centre and top centre in plan px, width in px, heights at each end
+const mkF=(a,b,w,ea,eb,o={})=>{const ox=X(a[0]),oz=Z(a[1]),dx=X(b[0])-ox,dz=Z(b[1])-oz,Ln=Math.hypot(dx,dz);return Object.assign({ox,oz,ux:dx/Ln,uz:dz/Ln,L:Ln,w:w/S,ea,eb,a,b},o)};
 const FLIGHTS=[
- {x0:X(27),x1:X(126),za:Z(205),zb:Z(95),ea:0,eb:9,c:0x9c6b3e,n:14,core:1},
- {x0:X(900),x1:X(927.5),za:Z(590),zb:Z(700),ea:FH[2],eb:(FH[2]+0)/2},{x0:X(928.5),x1:X(956),za:Z(700),zb:Z(590),ea:(FH[2]+0)/2,eb:0},
- {x0:X(900),x1:X(927.5),za:Z(590),zb:Z(700),ea:0,eb:4.5},{x0:X(928.5),x1:X(956),za:Z(700),zb:Z(590),ea:4.5,eb:9},
- {x0:X(900),x1:X(927.5),za:Z(590),zb:Z(700),ea:9,eb:14},{x0:X(928.5),x1:X(956),za:Z(700),zb:Z(590),ea:14,eb:FH[3]},
- {x0:X(470),x1:X(530),za:Z(880),zb:Z(700),ea:0,eb:9,c:0x1c1c1e,n:14}
+ mkF([76.5,205],[76.5,95],99,0,9,{c:0x9c6b3e,n:14,core:1}),
+ mkF(FA[0],FA[1],FW,FH[2],0,{n:13,deck:1}),mkF(FB[0],FB[1],FW,0,9,{n:13,deck:1}),mkF(FC[0],FC[1],FW,9,FH[3],{n:14,deck:1}),
+ mkF([500,880],[500,700],60,0,9,{c:0x1c1c1e,n:14})
 ];
 // spawns: [level or 'g' for ground, plan px x, plan px y]
 const SPAWN=[[0,200,230],[0,500,235],[0,380,480],[0,845,660],[0,600,668],[0,620,420],
  [1,200,150],[1,505,235],[1,400,455],[1,760,640],[1,590,690],[1,615,450],[1,700,372],
  [2,220,150],[2,380,420],[2,700,450],[2,760,700],[2,640,330],
  [3,120,170],[3,400,250],[3,800,650],[3,700,420],
- ['g',-225,275],['g',-250,600],['g',380,900],['g',700,860],['g',-50,-80]];
+ ['g',-225,275],['g',-250,600],['g',380,900],['g',700,980],['g',-50,-80]];
 const OSEG=[],OPB=[];
 const WEAP=[
  {n:'Pistol Pipe',t:'Pistol',dmg:34,rate:.18,sp:150,hip:.012,ads:.003,mag:12,rl:1.2,r:.28,c:0xff8a2a,xh:'cross'},
@@ -316,24 +317,27 @@ slab([[645,570],[774,490],[865,585],[910,750],[645,748]],TOP-.05,false,MD(0x5f61
 const pipe=(a,b,y)=>{const ax=X(a[0]),az=Z(a[1]),bx=X(b[0]),bz=Z(b[1]),L=Math.hypot(bx-ax,bz-az);const m=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,L,6),M(0x18191b));m.position.set((ax+bx)/2,y,(az+bz)/2);m.rotation.z=Math.PI/2;m.rotation.y=-Math.atan2(bz-az,bx-ax);WORLD.add(m)};
 pipe([655,610],[860,610],18);pipe([655,700],[890,700],18);pipe([300,450],[470,450],18);pipe([560,380],[840,380],-1.4);pipe([560,420],[860,560],-1.6);
 // stair treads for every flight (thin, so scissor flights can stack)
-function flightMesh(F,col,n=14){for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,z1=F.za+(F.zb-F.za)*t0,z2=F.za+(F.zb-F.za)*t1,e=F.ea+(F.eb-F.ea)*t1;box(F.x0+.05,Math.min(z1,z2),F.x1-.05,Math.max(z1,z2),e-.3,e,col)}
- const L=Math.hypot(F.zb-F.za,F.eb-F.ea);[F.x0+.08,F.x1-.08].forEach(x=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.16,.7,L),M(col));m.position.set(x,(F.ea+F.eb)/2-.5,(F.za+F.zb)/2);m.rotation.x=Math.atan2(-(F.eb-F.ea),F.zb-F.za);WORLD.add(m)})}
-FLIGHTS.forEach(F=>{flightMesh(F,F.c||0x6f6458,F.n||9);if(F.c===0x1c1c1e)return;const L=Math.hypot(F.zb-F.za,F.eb-F.ea);[F.x0+.12,F.x1-.12].forEach(x=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,L),M(TRIM));m.position.set(x,(F.ea+F.eb)/2+3,(F.za+F.zb)/2);m.rotation.x=Math.atan2(-(F.eb-F.ea),F.zb-F.za);WORLD.add(m);[[F.za,F.ea],[F.zb,F.eb]].forEach(([z,e])=>box(x-.08,z-.08,x+.08,z+.08,e,e+3.1,TRIM))})});
+const bar=(a,b,th,col)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=new THREE.Mesh(new THREE.BoxGeometry(th,th,A.distanceTo(B)),M(col));m.position.copy(A).add(B).multiplyScalar(.5);m.lookAt(B);WORLD.add(m)};
+function flightMesh(F,col,n){const nx=-F.uz,nz=F.ux,yaw=Math.atan2(F.ux,F.uz);for(let i=0;i<n;i++){const sm=(i+.5)/n*F.L,e=F.ea+(F.eb-F.ea)*(i+1)/n,m=new THREE.Mesh(new THREE.BoxGeometry(F.w-.1,.28,F.L/n+.02),M(col));m.position.set(F.ox+F.ux*sm,e-.14,F.oz+F.uz*sm);m.rotation.y=yaw;WORLD.add(m)}
+ [-1,1].forEach(sd=>{const px=F.ox+nx*sd*(F.w/2-.08),pz=F.oz+nz*sd*(F.w/2-.08),qx=px+F.ux*F.L,qz=pz+F.uz*F.L;bar([px,F.ea-.45,pz],[qx,F.eb-.45,qz],.22,col);if(F.c===0x1c1c1e)return;
+  bar([px,F.ea+3,pz],[qx,F.eb+3,qz],.14,TRIM);[[px,pz,F.ea],[qx,qz,F.eb],[(px+qx)/2,(pz+qz)/2,(F.ea+F.eb)/2]].forEach(([x,z,e])=>box(x-.07,z-.07,x+.07,z+.07,e,e+3,TRIM))})}
+FLIGHTS.forEach(F=>flightMesh(F,F.c||0x6f6458,F.n||12));
+// deck flights: solid sides (low enough to jump onto from a deck), and a wall under the top end so nobody walks underneath
+FLIGHTS.filter(F=>F.deck).forEach(F=>{const nx=-F.uz,nz=F.ux,lo=Math.min(F.ea,F.eb),hi=Math.max(F.ea,F.eb),tx=F.ox+F.ux*F.L,tz=F.oz+F.uz*F.L;
+ [-1,1].forEach(sd=>{const h=F.w/2+.05;OSEG.push([F.ox+nx*sd*h,F.oz+nz*sd*h,tx+nx*sd*h,tz+nz*sd*h,lo,hi+2.3])});
+ OSEG.push([tx+nx*F.w/2,tz+nz*F.w/2,tx-nx*F.w/2,tz-nz*F.w/2,lo,hi-.5])});
 // indoor rails at the stair core
 const irail=(f,a,b)=>{box(Math.min(X(a[0]),X(b[0]))-.1,Math.min(Z(a[1]),Z(b[1]))-.1,Math.max(X(a[0]),X(b[0]))+.1,Math.max(Z(a[1]),Z(b[1]))+.1,FH[f]+3,FH[f]+3.2,TRIM);SEG[f].push([X(a[0]),Z(a[1]),X(b[0]),Z(b[1])]);WP.push([X(a[0]),Z(a[1]),X(b[0]),Z(b[1]),FH[f],FH[f]+3.2])};
-irail(1,[27,205],[126,205]);
+irail(1,[27,205],[126,205]);irail(0,[128,55],[128,205]);irail(1,[128,95],[128,205]);
 // outdoor rails (they block by height, so a rail on one deck never blocks the deck above or below)
-function orail(y,a,b,col=0x3f3a35,ht=3.3,block=true){const ax=X(a[0]),az=Z(a[1]),bx=X(b[0]),bz=Z(b[1]),L=Math.hypot(bx-ax,bz-az);const m=new THREE.Mesh(new THREE.BoxGeometry(L,.22,.22),M(col));m.position.set((ax+bx)/2,y+ht,(az+bz)/2);m.rotation.y=-Math.atan2(bz-az,bx-ax);WORLD.add(m);
+function orail(y,a,b,col=0x3f3a35,ht=2.3,block=true){const ax=X(a[0]),az=Z(a[1]),bx=X(b[0]),bz=Z(b[1]),L=Math.hypot(bx-ax,bz-az);const m=new THREE.Mesh(new THREE.BoxGeometry(L,.22,.22),M(col));m.position.set((ax+bx)/2,y+ht,(az+bz)/2);m.rotation.y=-Math.atan2(bz-az,bx-ax);WORLD.add(m);
  const n=Math.max(2,Math.round(L/3));for(let i=0;i<=n;i++){const t=i/n;box(ax+(bx-ax)*t-.08,az+(bz-az)*t-.08,ax+(bx-ax)*t+.08,az+(bz-az)*t+.08,y,y+ht,col)}if(block){OSEG.push([ax,az,bx,bz,y,y+ht]);WP.push([ax,az,bx,bz,y,y+ht])}}
-const DECKS=[{p:DECK,y:FH[2]},{p:DECK,y:0,hole:SRECT},{p:DECK,y:9,hole:SRECT},{p:ROOFDECK,y:FH[3],hole:SRECT},{p:LANDING,y:9},...MID.map(y=>({p:TIP,y})),{p:BSHELL,y:0,nr:1},{p:SHELL,y:0,nr:1},{p:SHELL,y:TOP+.2,nr:1}];
+const DECKS=[{p:DECK,y:FH[2]},{p:DECK,y:0,hole:PATH(...FA,FW+4)},{p:DECK,y:9,hole:PATH(...FB,FW+4)},{p:ROOFDECK,y:FH[3],hole:PATH(...FC,FW+4)},{p:LANDING,y:9},{p:BSHELL,y:0,nr:1},{p:SHELL,y:0,nr:1},{p:SHELL,y:TOP+.2,nr:1}];
 DECKS.forEach(d=>{if(d.nr)return;slab(d.p,d.y+.03,true,deckM,d.hole?[d.hole]:[]);slab(d.p,d.y-.45,false,M(0x6f6458),d.hole?[d.hole]:[])});
-const EDGE=[[505,206],[540,205],[945,545],[1000,742],[910,750]];
+const EDGE=[[505,206],[572,167],[977,507],[1000,742],[910,750]];
 [FH[2],0,9].forEach(y=>EDGE.forEach((p,i)=>{if(i<EDGE.length-1)orail(y,p,EDGE[i+1])}));
-[[505,206],[540,205],[945,545],[1000,742],[910,750],[560,749],[560,615]].forEach((p,i,a)=>{if(i<a.length-1)orail(FH[3],p,a[i+1])});
-// scissor stair on the gorge side: walls on both sides and between the two flights, end rails per level
-[900,928,956].forEach(x=>{OSEG.push([X(x),Z(590),X(x),Z(700),FH[2],FH[3]+3.3]);[590,700].forEach(z=>box(X(x)-.12,Z(z)-.12,X(x)+.12,Z(z)+.12,FH[2],FH[3]+3.3,0x3f3a35))});
-[0,9,FH[3]].forEach(y=>orail(y,[864,590],[900,590]));orail(FH[2],[928,590],[956,590]);orail(FH[3],[900,590],[928,590]);MID.forEach(y=>{orail(y,[988,700],[1000,742]);orail(y,[1000,742],[910,750])});
-[[540,205],[700,340],[860,475],[945,545],[975,650],[1000,742],[910,750]].forEach(p=>box(X(p[0])-.3,Z(p[1])-.3,X(p[0])+.3,Z(p[1])+.3,-20,FH[3],0x4a4440));
+[[505,206],[572,167],[977,507],[1000,742],[910,750],[560,749],[560,615]].forEach((p,i,a)=>{if(i<a.length-1)orail(FH[3],p,a[i+1])});
+[[572,167],[700,275],[840,392],[977,507],[990,625],[1000,742],[910,750]].forEach(p=>box(X(p[0])-.3,Z(p[1])-.3,X(p[0])+.3,Z(p[1])+.3,-20,FH[3],0x4a4440));
 // black metal street stair up to the Apt #3 walkway (from your photo and the ApartmentFinder street photo)
 orail(9,[465,658],[465,700],0x1c1c1e);orail(9,[540,655],[540,700],0x1c1c1e);orail(9,[465,700],[470,700],0x1c1c1e);orail(9,[530,700],[540,700],0x1c1c1e);
 OSEG.push([X(470),Z(700),X(470),Z(880),0,12.3],[X(530),Z(700),X(530),Z(880),0,12.3]);
@@ -386,8 +390,8 @@ for(let i=0;i<FENCE.length-1;i++){const a=FENCE[i],b=FENCE[i+1],L=Math.hypot(b.x
  for(let j=0;j<=n;j++){const t=j/n,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,h=H(x,z+.5);box(x-.15,z-.15,x+.15,z+.15,h-.5,h+4,0x6b4a2e)}
  for(let j=0;j<n;j++){const t0=j/n,t1=(j+1)/n,xa=a.x+(b.x-a.x)*t0,za=a.z+(b.z-a.z)*t0,xb=a.x+(b.x-a.x)*t1,zb=a.z+(b.z-a.z)*t1,ha=H(xa,za+.5),hb=H(xb,zb+.5);[1.6,3.6].forEach(y=>{const m=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(xb-xa,zb-za),.18,.12),M(0x7a5a3a));m.position.set((xa+xb)/2,(ha+hb)/2+y,(za+zb)/2);m.rotation.y=-Math.atan2(zb-za,xb-xa);m.rotation.z=Math.atan2(hb-ha,Math.hypot(xb-xa,zb-za));WORLD.add(m)})}}
 // play area: just the lot, from the gorge fence to the far side of Highland Pl. A hedge marks the edge; the houses past it are scenery
-const RD=STR.filter(p=>p.x>-50&&p.x<98&&p.z<160),ROFF=RD.map((p,i)=>{const a=RD[Math.max(0,i-1)],b=RD[Math.min(RD.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;let nx=-(b.z-a.z)/l,nz=(b.x-a.x)/l;if(Math.hypot(p.x+nx-39,p.z+nz-28)<Math.hypot(p.x-nx-39,p.z-nz-28)){nx=-nx;nz=-nz}return[p.x+nx*14,p.z+nz*14]});
-const PLAY=[[-48,-18],[20,-18],[48,0],[80,34],[86,60],[96,58.2],...ROFF];
+const RD=STR.filter(p=>p.x>-50&&p.x<45&&p.z<160),ROFF=RD.map((p,i)=>{const a=RD[Math.max(0,i-1)],b=RD[Math.min(RD.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;let nx=-(b.z-a.z)/l,nz=(b.x-a.x)/l;if(Math.hypot(p.x+nx-39,p.z+nz-28)<Math.hypot(p.x-nx-39,p.z-nz-28)){nx=-nx;nz=-nz}return[p.x+nx*14,p.z+nz*14]});
+const PLAY=[[-48,-18],[20,-18],[48,0],[80,34],[86,60],[92,59],[84,84],[55,104],...ROFF];
 for(let i=5;i<PLAY.length;i++){const a=PLAY[i],b=PLAY[(i+1)%PLAY.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);OSEG.push([a[0],a[1],b[0],b[1],-300,300]);
  for(let d=0;d<L;d+=3.2){const x=a[0]+(b[0]-a[0])*d/L,z=a[1]+(b[1]-a[1])*d/L,h=H(x,z);const m=new THREE.Mesh(new THREE.BoxGeometry(3.6,3.4,2.2),M(d%6.4<3.2?0x3d6b34:0x467a3a));m.position.set(x,h+1.5,z);m.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);WORLD.add(m)}}
 // trees in the gorge and along the lot
@@ -449,11 +453,11 @@ const BN={dx:banner('ΔΧ','#c8102e','#ffd24a','bold 170px Georgia,serif',512,30
  flag:tex(380,200,g=>{for(let i=0;i<13;i++){g.fillStyle=i%2?'#fff':'#b22234';g.fillRect(0,i*200/13,380,200/13+1)}g.fillStyle='#3c3b6e';g.fillRect(0,0,152,108);g.fillStyle='#fff';for(let r=0;r<5;r++)for(let c=0;c<6;c++){g.beginPath();g.arc(13+c*25,11+r*21,4,0,7);g.fill()}}),
  check:tex(256,160,g=>{for(let i=0;i<16;i++)for(let j=0;j<10;j++){g.fillStyle=(i+j)%2?'#fff':'#111';g.fillRect(i*16,j*16,16,16)}}),
  paddle:tex(128,384,g=>{g.fillStyle='#8a5d36';g.fillRect(14,0,100,290);g.fillRect(48,280,32,104);g.fillStyle='#ffd24a';g.font='bold 54px Georgia';g.textAlign='center';g.fillText('ΔΧ',64,150)})};
-art(0,[128,55],[128,215],.25,4.4,2.6,5.6,BN.dx,-1);art(0,[200,302],[25,300],.55,4.6,2,5.7,BN.send,1,1);art(0,[285,352],[470,352],.72,4.6,1.5,6.6,BN.bar,-1,1);
+art(0,[200,302],[25,300],.55,4.6,2,5.7,BN.send,1,1);art(0,[285,352],[470,352],.72,4.6,1.5,6.6,BN.bar,-1,1);
 art(0,[285,352],[470,352],.72,4,2.4,5.3,BN.dx,1);art(0,[285,615],[285,350],.5,3.6,1.9,5.4,BN.flag,1);art(0,[345,185],[345,285],.82,2.4,1.5,5.6,BN.check,1);
 art(0,[910,750],[540,748],.55,4,2.4,5.5,BN.champ,1);art(0,[545,345],[545,525],.2,4.2,1.4,6.2,BN.cold,-1,1);art(0,[540,748],[540,655],.5,1.8,1.8,5.4,BN.dart,1);
-art(0,[465,615],[655,615],.6,3.6,1.6,6,BN.szn,1);art(0,[650,525],[762,478],.82,1.8,1.8,5.5,BN.stop,1);art(0,[128,55],[128,215],.25,.9,2.7,2.8,BN.paddle,-1);
-art(1,[200,302],[25,300],.55,4.6,2.6,5.8,BN.hb,1);art(1,[128,55],[128,215],.55,4,1.4,6.6,BN.row,-1);art(1,[290,360],[490,360],.75,4,2.4,5.8,BN.dx,1);
+art(0,[465,615],[655,615],.6,3.6,1.6,6,BN.szn,1);art(0,[650,525],[762,478],.82,1.8,1.8,5.5,BN.stop,1);
+art(1,[200,302],[25,300],.55,4.6,2.6,5.8,BN.hb,1);art(1,[290,360],[490,360],.75,4,2.4,5.8,BN.dx,1);
 art(1,[645,570],[645,748],.2,4.4,1.5,6.6,BN.send,-1,1);art(1,[560,345],[560,570],.2,4.2,1.4,6.4,BN.cold,-1,1);art(1,[290,360],[490,360],.75,4.6,1.5,7.7,BN.bar,-1,1);
 art(1,[910,750],[540,748],.62,3.6,1.6,6,BN.szn,1);art(1,[465,615],[645,615],.7,1.8,1.8,5.4,BN.stop,1);art(1,[285,525],[490,525],.5,3.6,2,5.6,BN.flag,-1);art(1,[455,525],[455,615],.2,1.8,1.8,5.4,BN.dart,-1);
 // string lights hang well inside each outside wall so they never touch a window
@@ -469,11 +473,11 @@ for(let f=0;f<4;f++){litter(f,f>1?80:120,f>1?70:100);scatter(f,26,(x,z,b)=>{cons
 litter(0,70,60,true);
 
 /* ================= the yard: west courtyard at Apt #1 level, front lot at Apt #2 level ================= */
-function dieTable(f,px,py,rot){const x=X(px),z=Z(py),y=FH[f],hx=rot?1.25:4,hz=rot?4:1.25;OPB.push([x-hx,z-hz,x+hx,z+hz,y,y+2.4]);FBX.push([x-hx,z-hz,x+hx,z+hz,y+2.2,y+2.4]);
+function dieTable(f,px,py,rot){const x=X(px),z=Z(py),y=f==='g'?H(x,z):FH[f],hx=rot?1.25:4,hz=rot?4:1.25;OPB.push([x-hx,z-hz,x+hx,z+hz,y,y+2.4]);FBX.push([x-hx,z-hz,x+hx,z+hz,y+2.2,y+2.4]);
  box(x-hx,z-hz,x+hx,z+hz,y+2.2,y+2.4,0x8a5d36);box(x-hx+.15,z-hz+.15,x+hx-.15,z+hz-.15,y+2.4,y+2.42,MD(0xffffff));box(x-.6,z-.6,x+.6,z+.6,y+2.42,y+2.43,MD(0xc8102e));
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(x+a*(hx-.3)-.15,z+b*(hz-.3)-.15,x+a*(hx-.3)+.15,z+b*(hz-.3)+.15,y,y+2.2,0x6b4426));
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>cyl(x+a*(hx-.5),y+2.62,z+b*(hz-.5),.17,.44,CUP,7,.2));for(let i=0;i<2;i++)box(x-.2+i*.5,z-.15,x+.05+i*.5,z+.1,y+2.43,y+2.68,0xffffff)}
-function shed(f,px,py,w,d,c){const x=X(px),z=Z(py),y=FH[f],x2=x+w,z2=z+d;OPB.push([x,z,x2,z2,y,y+7]);FBX.push([x,z,x2,z2,y,y+9]);WP.push([x,z,x2,z,y,y+7],[x2,z,x2,z2,y,y+7],[x2,z2,x,z2,y,y+7],[x,z2,x,z,y,y+7]);
+function shed(f,px,py,w,d,c){const x=X(px),z=Z(py),y=f==='g'?H(x,z):FH[f],x2=x+w,z2=z+d;OPB.push([x,z,x2,z2,y,y+7]);FBX.push([x,z,x2,z2,y,y+9]);WP.push([x,z,x2,z,y,y+7],[x2,z,x2,z2,y,y+7],[x2,z2,x,z2,y,y+7],[x,z2,x,z,y,y+7]);
  box(x,z,x2,z2,y,y+7,c);const r=new THREE.Mesh(new THREE.CylinderGeometry(w*.62,w*.62,d+.6,3,1),M(0x5a3826));r.rotation.x=Math.PI/2;r.rotation.y=Math.PI/2;r.rotation.z=Math.PI/2;r.position.set(x+w/2,y+7+w*.31,z+d/2);r.scale.set(1,1,.5);WORLD.add(r);
  box(x+w/2-1.3,z2,x+w/2+1.3,z2+.06,y,y+6,0x3a2418)}
 function bush(px,py,s=1){const x=X(px),z=Z(py),y=H(x,z);OPB.push([x-.8*s,z-.8*s,x+.8*s,z+.8*s,y,y+2.3*s]);FBX.push([x-.8*s,z-.8*s,x+.8*s,z+.8*s,y,y+2.3*s]);
@@ -494,12 +498,50 @@ keg(2,-90,250);cone(2,-60,520,2);fcyl(2,-20,180,0,3.2,1.1,0x3a6a3a,1,8);fcyl(2,-
 for(let i=0;i<14;i++){const px=-465,py=60+i*30;box(X(px)-.9,Z(py)-1.3,X(px)+.9,Z(py)+1.3,FH[2],FH[2]+2.2+(i%3)*.3,[0x8d8779,0x77716a,0x9a9284][i%3])}OSEG.push([X(-465)+1,Z(50),X(-465)+1,Z(480),FH[2],FH[2]+2.4]);
 {const P=[[-420,80],[-60,80],[-60,500],[-420,500]],y=FH[2];P.forEach(p=>cyl(X(p[0]),y+5.5,Z(p[1]),.15,11,0x3a2a1e,6));
  P.forEach((p,i)=>{const q=P[(i+1)%4],ax=X(p[0]),az=Z(p[1]),bx=X(q[0]),bz=Z(q[1]),L=Math.hypot(bx-ax,bz-az),n=Math.floor(L/1.6);for(let k=0;k<n;k++){const t=(k+.5)/n,m=new THREE.Mesh(bulbG,bulbM[k%4]);m.position.set(ax+(bx-ax)*t,y+10.6-Math.sin(t*Math.PI)*1.6,az+(bz-az)*t);WORLD.add(m)}})}
-// front lot (Apt #2 street level): cars on the pad, the front stair to Apt #3, lamp post, pong
-car(345,800,0x1f3f7a);car(430,805,0x8a1f1f);
-{const x=X(560),z=Z(890),y=H(x,z);cyl(x,y+5,z,.18,10,0x1c1c1e,8);const l=new THREE.Mesh(new THREE.SphereGeometry(.6,8,6),B(0xfff1c4));l.position.set(x,y+10.2,z);WORLD.add(l);OPB.push([x-.3,z-.3,x+.3,z+.3,y,y+10])}
+// outside: lots of solid stuff to hide behind. The walk from the Apt #2 door to the street (x 375-450) and the front stair stay clear
+function gbox(px,py,w,d,h,c,y0=0){const x=X(px),z=Z(py),y=H(x,z)+y0,a=[x-w/2,z-d/2,x+w/2,z+d/2];OPB.push([...a,y,y+h]);FBX.push([...a,y,y+h]);WP.push([a[0],z,a[2],z,y,y+h],[x,a[1],x,a[3],y,y+h]);box(a[0],a[1],a[2],a[3],y,y+h,c);return y}
+function car2(x,z,ang,c,big){const y=Math.min(H(x,z),H(x+Math.sin(ang)*6,z+Math.cos(ang)*6),H(x-Math.sin(ang)*6,z-Math.cos(ang)*6)),hl=big?8.5:7.4,hw=big?3.4:3,ht=big?7:4.5,g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ang;
+ const bx=(x0,z0,x1,z1,y0,y1,col)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),col.isMaterial?col:M(col));m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g.add(m)};
+ if(big){bx(-hw,-hl,hw,hl,.9,ht,c);bx(-hw-.02,-hl+.6,hw+.02,-hl+3,4,5.6,0x26303c);bx(-hw*.9,hl,hw*.9,hl+.05,3.6,5.8,0x26303c)}
+ else{bx(-hw,-hl,hw,hl,.9,2.9,c);bx(-hw*.88,-hl*.5,hw*.88,hl*.45,2.9,4.5,0x26303c);bx(-hw*.9,-hl*.48,hw*.9,hl*.43,3.1,4.3,c)}
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bx(a*hw-.4,b*hl*.62-1.2,a*hw+.4,b*hl*.62+1.2,0,1.6,0x141414));bx(-hw*.7,hl,-hw*.35,hl+.03,2.1,2.5,B(0xfff4c2));bx(hw*.35,hl,hw*.7,hl+.03,2.1,2.5,B(0xfff4c2));WORLD.add(g);
+ const C=[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl]].map(([lx,lz])=>[x+lx*Math.cos(ang)+lz*Math.sin(ang),z-lx*Math.sin(ang)+lz*Math.cos(ang)]);
+ C.forEach((p,i)=>{const q=C[(i+1)%4];OSEG.push([p[0],p[1],q[0],q[1],y,y+ht]);WP.push([p[0],p[1],q[0],q[1],y+.5,y+ht])})}
+// parked along Highland Pl: segment i to i+1 of the street, t along it, side 1 = house side, -1 = far side
+function park(i,t,side,c,big){const a=STR[i],b=STR[i+1],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l;let nx=-uz,nz=ux;const mx=a.x+dx*t,mz=a.z+dz*t;if(Math.hypot(mx+nx-39,mz+nz-28)>Math.hypot(mx-nx-39,mz-nz-28)){nx=-nx;nz=-nz}
+ car2(mx+nx*7*side,mz+nz*7*side,Math.atan2(ux,uz),c,big)}
+park(17,.45,1,0x8a1f1f);park(16,.5,1,0x1f3f7a);park(18,.55,-1,0x2e2e30);park(15,.45,-1,0xc9b037);park(19,.4,1,0xdedede,1);park(16,.2,-1,0x3b6b4a);
+// front lawn west of the walk
+dieTable('g',330,790,1);{[[300,905],[300,935]].forEach(([px,py],i)=>{const x=X(px),z=Z(py),y=H(x,z);cyl(x,y+1.6,z,1.1,3.2,i?0x3a6a3a:0x2a2a2a,8);OPB.push([x-1.1,z-1.1,x+1.1,z+1.1,y,y+3.2]);FBX.push([x-1.1,z-1.1,x+1.1,z+1.1,y,y+3.2])})}
+// front pad east of the stair: two cars
+car2(X(640),Z(852),Math.PI/2,0x1f3f7a);car2(X(850),Z(842),Math.PI/2+.08,0x8a1f1f);
+{const x=X(545),z=Z(965),y=H(x,z);cyl(x,y+5,z,.18,10,0x1c1c1e,8);const l=new THREE.Mesh(new THREE.SphereGeometry(.6,8,6),B(0xfff1c4));l.position.set(x,y+10.2,z);WORLD.add(l);OPB.push([x-.3,z-.3,x+.3,z+.3,y,y+10])}
 box(X(452),Z(865),X(468),Z(885),0,3.4,0x8d8779);OPB.push([X(452),Z(865),X(468),Z(885),0,3.4]);
-pong(0,760,830);keg(0,620,840);dieTable(0,880,800,0);cone(0,400,905,2);cone(0,620,900,1);fcyl(0,300,660,0,3.2,1.1,0x2a2a2a,1,8);fcyl(0,300,690,0,3.2,1.1,0x3a6a3a,1,8);
-[[600,770],[690,772],[780,775],[870,778],[-60,560],[-200,560],[-300,40],[-120,40],[200,20],[540,140],[620,250],[300,640],[1040,820],[1060,880],[-440,600]].forEach(([x,y],i)=>bush(x,y,.8+((i*37)%10)/20));
+// south lawn: van, dumpster, shed, die tables, couch, pallets, grill
+{const y=gbox(620,1125,7,15,7.4,0xe8e2d0);box(X(620)-3.55,Z(1125)-6,X(620)+3.55,Z(1125)+2,y+4.2,y+5.8,0x26303c);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(X(620)+a*3.5-.4,Z(1125)+b*4.6-1.2,X(620)+a*3.5+.4,Z(1125)+b*4.6+1.2,y,y+1.6,0x141414))}
+gbox(960,1010,6,10,5.2,0x2f5d3a);box(X(960)-3.1,Z(1010)-5.1,X(960)+3.1,Z(1010)+5.1,H(X(960),Z(1010))+5.2,H(X(960),Z(1010))+5.5,0x1d3a24);
+shed('g',1000,880,8,7,0x5a6b7a);dieTable('g',800,1000,1);dieTable('g',560,1010,0);
+{const y=gbox(760,1180,8,3,1.4,0x6b2a2a);box(X(760)-4,Z(1180)+.7,X(760)+4,Z(1180)+1.5,y+1.4,y+2.8,0x6b2a2a)}
+gbox(880,1110,4,4,4,0x8a6a42);gbox(880,1110,3.6,3.6,1.2,0x9a7a52,4);gbox(900,960,2.2,2.2,3.4,0x222222);
+// west slope down to the courtyard: pickup, dumpster, pallets, boat on a trailer
+car2(X(-250),Z(800),.3,0x6b3a1f,1);gbox(-40,700,10,6,5.2,0x24507a);box(X(-40)-5.1,Z(700)-3.1,X(-40)+5.1,Z(700)+3.1,H(X(-40),Z(700))+5.2,H(X(-40),Z(700))+5.5,0x183a5a);
+gbox(110,660,4,4,1.6,0x9a7a52);gbox(110,660,4,4,1.6,0x8a6a42,1.6);
+{const y=gbox(-380,640,5,14,1.4,0x555555);box(X(-380)-2.4,Z(-0+640)-6.5,X(-380)+2.4,Z(640)+6.5,y+1.4,y+4,0xf2f2f2);box(X(-380)-2.5,Z(640)-6.6,X(-380)+2.5,Z(640)+6.6,y+3.6,y+4.1,0x1f5fa8)}
+// behind the house, between the house and the gorge fence: a wrecked car and a woodpile
+car2(X(150),Z(-60),Math.PI/2+.25,0x6e6a5a);gbox(-300,-60,8,3,3.5,0x6b4a2e);gbox(-300,-60,7,2.4,1.2,0x5a3a22,3.5);
+[[600,770],[690,772],[780,775],[870,778],[-60,560],[-200,560],[-300,40],[-120,40],[200,20],[540,140],[620,250],[1040,820],[1060,880],[-440,600]].forEach(([x,y],i)=>bush(x,y,.8+((i*37)%10)/20));
+// penthouse: big stuff to fight around
+couch(3,[230,90],[380,125],0x3a3f6b,'n');couch(3,[230,125],[262,235],0x3a3f6b,'w');fb(3,[290,160],[350,195],0,1.5,0x6b4426,1);
+fb(3,[300,300],[420,314],0,5.6,0x222326,1);fb(3,[315,296],[405,300],1.6,5.2,0x0e1a2a);
+fb(3,[420,120],[530,190],0,2.7,0x1d6b3a,1);fb(3,[414,114],[536,196],2.7,2.95,0x5a3a24);
+fb(3,[430,250],[525,272],0,3.7,0x5a3a24,1);fb(3,[425,245],[530,277],3.7,3.95,0x2a1a10);[445,475,505].forEach(x=>fcyl(3,x,292,0,2.6,.55,0x222222,1,8));
+fb(3,[205,300],[228,326],0,5.8,0x111111,1);fb(3,[205,395],[228,421],0,5.8,0x111111,1);fb(3,[520,60],[548,88],0,6.2,0x7a2a8a,1);fb(3,[525,210],[555,240],0,6.5,0xdedede,1);
+pong(3,320,395);keg(3,500,410);keg(3,525,410);fb(3,[250,420],[300,445],0,3.2,0x8a6a42,1);
+fb(3,[40,70],[130,160],0,1.8,0xf2f2f2,1);fb(3,[40,62],[130,72],0,4.2,0x5a3a24,1);fb(3,[150,60],[196,82],0,3.6,0xc08a55,1);fb(3,[60,240],[120,290],0,2.4,0x2a2a6b,1);
+fb(3,[300,520],[380,605],0,1.8,0xf2f2f2,1);fb(3,[300,600],[380,612],0,4,0x5a3a24,1);fb(3,[440,470],[470,525],0,7,0x333333,1);fb(3,[485,545],[545,565],0,1.6,0x222222,1);fcyl(3,470,585,0,4.5,1.3,0x8a1f1f,1,10);
+// roof balcony: hot tub, lounge chairs, grill, planters
+fcyl(3,800,610,0,2.8,4.6,0x6b4a2e,1,20);cyl(X(800),FH[3]+2.6,Z(610),4.2,.1,0x46c8ff,20);[[650,650],[690,650]].forEach(([x,y])=>fb(3,[x,y],[x+28,y+70],0,1.4,0xffffff,1));
+fb(3,[880,460],[905,485],0,3.6,0x222222,1);[[600,300],[600,420],[700,520]].forEach(([x,y])=>fb(3,[x,y],[x+40,y+40],0,2.4,0x5a3a24,1));
 // furniture outside a floor plan (the yard, decks) collides by height like everything else outdoors
 for(let f=0;f<4;f++)PB[f]=PB[f].filter(b=>poly(FOOT[f],PX((b[0]+b[2])/2),PY((b[1]+b[3])/2))||(OPB.push(b),false));
 
@@ -560,7 +602,7 @@ const wOf=id=>{if(gameMode==='gun')return Math.min(NL-1,kills(id));const p=id===
 const streak=id=>{const p=id===myId?me:OTH.get(id);if(!p)return 0;if(p===me||p.bot)return Math.max(0,kills(id)-(p.kd|0));return clamp(+p.ks|0,0,999)};
 
 /* ================= world queries ================= */
-function stairAt(x,z,y){let best=null,bd=2.6;for(const F of FLIGHTS){if(x<F.x0||x>F.x1||z<Math.min(F.za,F.zb)||z>Math.max(F.za,F.zb))continue;const e=F.ea+(F.eb-F.ea)*(z-F.za)/(F.zb-F.za),d=Math.abs(e-y);if(d<bd){bd=d;best=e}}return best}
+function stairAt(x,z,y){let best=null,bd=2.6;for(const F of FLIGHTS){const dx=x-F.ox,dz=z-F.oz,sp=dx*F.ux+dz*F.uz,t=-dx*F.uz+dz*F.ux;if(sp<0||sp>F.L||Math.abs(t)>F.w/2)continue;const e=F.ea+(F.eb-F.ea)*sp/F.L,d=Math.abs(e-y);if(d<bd){bd=d;best=e}}return best}
 const inFoot=(x,z,y)=>poly(FOOT[lvOf(y)],PX(x),PY(z));
 const inCore=(x,z,y)=>y>-4.4&&y<15&&x>X(27)&&x<X(126)&&z>Z(95)&&z<Z(205);
 const inNbr=(x,z,y)=>NBR.find(n=>y<n.top&&poly(n.p,PX(x),PY(z)));
@@ -573,9 +615,10 @@ function collide(o){const lv=lvOf(o.y),feet=o.y,head=o.y+o.h;
   if(ind){for(const s of SEG[lv])pushSeg(o,s,RAD)}else{for(const s of OSEG){if(feet>=s[5]-.4||head<=s[4])continue;pushSeg(o,s,RAD)}}
   for(const w of WINS){if(ind?w.f!==lv:(feet>=w.y1-.4||head<=w.y0))continue;if(w.broken&&feet>w.y0-.3)continue;pushSeg(o,[w.ax,w.az,w.bx,w.bz],RAD)}
   for(const b of (ind?PB[lv]:OPB)){if(feet>=b[5]-.4||head<=b[4])continue;const cx=clamp(o.x,b[0],b[2]),cz=clamp(o.z,b[1],b[3]);let ex=o.x-cx,ez=o.z-cz,d=Math.hypot(ex,ez);if(d<RAD){if(d<1e-5){const m=[o.x-b[0],b[2]-o.x,o.z-b[1],b[3]-o.z],i=m.indexOf(Math.min(...m));if(i===0)o.x=b[0]-RAD;else if(i===1)o.x=b[2]+RAD;else if(i===2)o.z=b[1]-RAD;else o.z=b[3]+RAD}else{o.x=cx+ex/d*RAD;o.z=cz+ez/d*RAD}}}}}
-function phys(o,dt){const base=support(o);
+function phys(o,dt){const base=support(o);if(o===me){if(!o.og)o.fallTop=Math.max(o.fallTop??o.y,o.y);else o.fallTop=null}
  if(o.vy>0||o.y>base+.6){o.vy-=GRAV*dt;o.y+=o.vy*dt;if(o.y<=base){o.y=base;o.vy=0;o.og=true}else o.og=false}
  else{o.y+=(base-o.y)*Math.min(1,dt*18);if(Math.abs(base-o.y)<.02)o.y=base;o.vy=0;o.og=true}
+ if(o===me&&o.og&&o.fallTop!=null){const d=o.fallTop-o.y;o.fallTop=null;if(d>10)fallHurt(Math.round((d-10)*3.4))}
  const c=ceilAt(o.x,o.z,o.y);if(o.y+o.h>c){o.y=Math.max(base,c-o.h);if(o.vy>0)o.vy=0}
  o.lvl=lvOf(o.y)}
 function fireballFloorCeil(x,y,z){if(inCore(x,z,y))return[0,TOP];if(inFoot(x,z,y)){const l=lvOf(y);return[FH[l],FH[l]+CEIL[l]]}const n=inNbr(x,z,y);if(n)return[n.top,999];
@@ -612,6 +655,7 @@ function tryFire(){if(!me.alive||over||mode==='lobby')return;const wi=wOf(myId),
  me.ammo--;if(w.burst){for(let i=0;i<w.burst;i++)burstQ.push(now()+i*w.gap)}else shoot(wi);if(me.ammo<=0)setTimeout(reload,180)}
 function shoot(wi){const sh=fireFrom(me,myId,wi,me.eye,curSpread());myShots.push([sh,now()]);if(myShots.length>16)myShots.shift();vmKick=1;bloom=Math.min(.08,bloom+WEAP[wi].hip*.5)}
 function reload(){const w=WEAP[wOf(myId)];if(w.melee||me.rlUntil>now()||me.ammo>=w.mag)return;me.rlUntil=now()+w.rl;sfxReload()}
+function fallHurt(dmg){if(!me.alive||me.inv>0||over||mode==='lobby')return;me.hp-=dmg;me.lastHurt=now();me.regenFrom=null;flashDmg();if(me.hp<=0){me.hp=0;me.alive=false;me.respawnAt=now()+2;me.kd=kills(myId);feed('You fell to your death');sfxDie();showDeath('You fell','Too high to jump. Use the stairs',2)}}
 function hurtMe(dmg,owner,wi){if(!me.alive||me.inv>0||over)return;me.hp-=dmg;me.lastHurt=now();me.regenFrom=null;flashDmg();if(me.hp<=0){me.hp=0;me.alive=false;me.respawnAt=now()+2;me.k[owner]=(me.k[owner]|0)+1;me.kd=kills(myId);
  feed(`${nameOf(owner)} fireballed You`);sfxDie();showDeath(`${nameOf(owner)} got you`,`with the ${WEAP[wi].n}`,2)}}
 let deathT=0;
@@ -727,7 +771,7 @@ const MMB=[0,1,2,3].map(f=>{const c=document.createElement('canvas');c.width=c.h
  path(pp(FOOT[f]),1);g.fillStyle='rgba(203,184,230,.5)';g.fill();
  g.strokeStyle='#f7eedd';g.lineWidth=2;SEG[f].forEach(s=>{g.beginPath();g.moveTo(...T(s[0],s[1]));g.lineTo(...T(s[2],s[3]));g.stroke()});
  g.strokeStyle='#9fdcff';g.lineWidth=2.4;WINS.filter(w=>w.f===f).forEach(w=>{g.beginPath();g.moveTo(...T(w.ax,w.az));g.lineTo(...T(w.bx,w.bz));g.stroke()});
- g.strokeStyle='#6f6458';FLIGHTS.forEach(F=>{if(lvOf(Math.min(F.ea,F.eb)+.1)!==f&&lvOf(Math.max(F.ea,F.eb)-.1)!==f)return;for(let i=0;i<=8;i++){const z=F.za+(F.zb-F.za)*i/8;g.beginPath();g.moveTo(...T(F.x0,z));g.lineTo(...T(F.x1,z));g.stroke()}});
+ g.strokeStyle='#6f6458';FLIGHTS.forEach(F=>{if(lvOf(Math.min(F.ea,F.eb)+.1)!==f&&lvOf(Math.max(F.ea,F.eb)-.1)!==f)return;const nx=-F.uz*F.w/2,nz=F.ux*F.w/2;for(let i=0;i<=8;i++){const x=F.ox+F.ux*F.L*i/8,z=F.oz+F.uz*F.L*i/8;g.beginPath();g.moveTo(...T(x-nx,z-nz));g.lineTo(...T(x+nx,z+nz));g.stroke()}});
  return c});
 let pings=[],pingT=0;
 function drawMini(dt){const w=mm.clientWidth,h=mm.clientHeight,d=Math.min(2,devicePixelRatio||1);if(mm.width!==w*d){mm.width=w*d;mm.height=h*d}mg.setTransform(d,0,0,d,0,0);mg.clearRect(0,0,w,h);

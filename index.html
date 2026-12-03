@@ -220,7 +220,7 @@ const SPAWN=[[0,200,230],[0,500,235],[0,380,480],[0,845,660],[0,600,668],[0,620,
  [2,220,190],[2,330,470],[2,700,450],[2,780,700],[2,600,370],
  [3,160,250],[3,400,250],[3,800,650],[3,700,420],
  ['g',-225,275],['g',-250,600],['g',380,900],['g',700,980],['g',-50,-80]];
-const OSEG=[],OPB=[];
+const OSEG=[],OPB=[],ORB=[];
 const WEAP=[
  {n:'Pistol Pipe',t:'Pistol',dmg:34,rate:.18,sp:150,hip:.012,ads:.003,mag:12,rl:1.2,r:.28,c:0xff8a2a,xh:'cross'},
  {n:'Steamroller SMG',t:'Submachine gun',auto:1,dmg:16,rate:.07,sp:150,hip:.03,ads:.012,mag:32,rl:1.6,r:.22,c:0xffa53a,xh:'cross'},
@@ -288,7 +288,7 @@ function wall(f,a,b,ops=[],ext=false){
  const ax=X(a[0]),az=Z(a[1]),bx=X(b[0]),bz=Z(b[1]),dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,ang=Math.atan2(dz,dx);
  const h=ext?EXTH[f]:CEIL[f],y0=FH[f],t=ext?.8:.4;let on=[-uz,ux];if(ext&&poly(FOOT[f],PX((ax+bx)/2+on[0]*1.2),PY((az+bz)/2+on[1]*1.2)))on=[uz,-ux];
  const at=(s,y)=>[ax+ux*s,y,az+uz*s];
- const piece=(s0,s1,lo,hi)=>{if(s1-s0<.01||hi-lo<.01)return;const m=new THREE.Mesh(new THREE.BoxGeometry(s1-s0,hi-lo,t),M(WALLC));const p=at((s0+s1)/2,y0+(lo+hi)/2);m.position.set(...p);m.rotation.y=-ang;WORLD.add(m);WP.push([ax+ux*s0,az+uz*s0,ax+ux*s1,az+uz*s1,y0+lo,y0+hi]);if(ext){OSEG.push([ax+ux*s0,az+uz*s0,ax+ux*s1,az+uz*s1,y0+lo,y0+hi]);const bm=new THREE.Mesh(new THREE.BoxGeometry(s1-s0+.02,hi-lo,.14),BRICK);bm.position.set(p[0]+on[0]*(t/2+.07),p[1],p[2]+on[1]*(t/2+.07));bm.rotation.y=-ang;WORLD.add(bm)}
+ const piece=(s0,s1,lo,hi)=>{if(s1-s0<.01||hi-lo<.01)return;const m=new THREE.Mesh(new THREE.BoxGeometry(s1-s0,hi-lo,t),M(WALLC));const p=at((s0+s1)/2,y0+(lo+hi)/2);m.position.set(...p);m.rotation.y=-ang;WORLD.add(m);WP.push([ax+ux*s0,az+uz*s0,ax+ux*s1,az+uz*s1,y0+lo,y0+hi]);if(ext){if(lo<.01)OSEG.push([ax+ux*s0,az+uz*s0,ax+ux*s1,az+uz*s1,y0+lo,y0+hi]);const bm=new THREE.Mesh(new THREE.BoxGeometry(s1-s0+.02,hi-lo,.14),BRICK);bm.position.set(p[0]+on[0]*(t/2+.07),p[1],p[2]+on[1]*(t/2+.07));bm.rotation.y=-ang;WORLD.add(bm)}
   if(lo===0&&f===0||lo===0&&!ext||lo===0){const bb=new THREE.Mesh(new THREE.BoxGeometry(s1-s0,.4,t+.08),M(TRIM));bb.position.set(...at((s0+s1)/2,y0+.2));bb.rotation.y=-ang;WORLD.add(bb)}};
  const trim=(s,y,len,ht,dep)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(len,ht,dep),M(TRIM));m.position.set(...at(s,y0+y));m.rotation.y=-ang;WORLD.add(m)};
  const os=ops.map(o=>({s0:o[0]*L-o[1]/2,s1:o[0]*L+o[1]/2,w:o[1],lo:o[2],hi:Math.min(o[3],h-.2),k:o[4]})).sort((p,q)=>p.s0-q.s0);
@@ -396,11 +396,17 @@ SITE.nb.forEach(([pts,lv],i)=>{const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,c
 for(let i=0;i<FENCE.length-1;i++){const a=FENCE[i],b=FENCE[i+1],L=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(L/6);OSEG.push([a.x,a.z,b.x,b.z,-300,300]);
  for(let j=0;j<=n;j++){const t=j/n,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,h=H(x,z+.5);box(x-.15,z-.15,x+.15,z+.15,h-.5,h+4,0x6b4a2e)}
  for(let j=0;j<n;j++){const t0=j/n,t1=(j+1)/n,xa=a.x+(b.x-a.x)*t0,za=a.z+(b.z-a.z)*t0,xb=a.x+(b.x-a.x)*t1,zb=a.z+(b.z-a.z)*t1,ha=H(xa,za+.5),hb=H(xb,zb+.5);[1.6,3.6].forEach(y=>{const m=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(xb-xa,zb-za),.18,.12),M(0x7a5a3a));m.position.set((xa+xb)/2,(ha+hb)/2+y,(za+zb)/2);m.rotation.y=-Math.atan2(zb-za,xb-xa);m.rotation.z=Math.atan2(hb-ha,Math.hypot(xb-xa,zb-za));WORLD.add(m)})}}
+// chain-link mesh: a see-through diamond pattern
+const LINK=new THREE.MeshLambertMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.strokeStyle='#b7bcc2';g.lineWidth=3;g.beginPath();g.moveTo(0,32);g.lineTo(32,0);g.lineTo(64,32);g.lineTo(32,64);g.closePath();g.stroke();g.beginPath();g.moveTo(0,0);g.lineTo(4,0);g.moveTo(60,64);g.lineTo(64,64);g.stroke();const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})(),alphaTest:.4,side:THREE.DoubleSide});
 // play area: just the lot, from the gorge fence to the far side of Highland Pl. A hedge marks the edge; the houses past it are scenery
 const RD=STR.filter(p=>p.x>-50&&p.x<45&&p.z<160),ROFF=RD.map((p,i)=>{const a=RD[Math.max(0,i-1)],b=RD[Math.min(RD.length-1,i+1)],l=Math.hypot(b.x-a.x,b.z-a.z)||1;let nx=-(b.z-a.z)/l,nz=(b.x-a.x)/l;if(Math.hypot(p.x+nx-39,p.z+nz-28)<Math.hypot(p.x-nx-39,p.z-nz-28)){nx=-nx;nz=-nz}return[p.x+nx*14,p.z+nz*14]});
 const PLAY=[[-48,-18],[20,-18],[48,0],[80,34],[86,60],[92,59],[84,84],[55,104],...ROFF];window.__PLAY=PLAY;
 for(let i=5;i<PLAY.length;i++){const a=PLAY[i],b=PLAY[(i+1)%PLAY.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);OSEG.push([a[0],a[1],b[0],b[1],-300,300]);
- for(let d=0;d<L;d+=3.2){const x=a[0]+(b[0]-a[0])*d/L,z=a[1]+(b[1]-a[1])*d/L,h=H(x,z);const m=new THREE.Mesh(new THREE.BoxGeometry(3.6,3.4,2.2),M(d%6.4<3.2?0x3d6b34:0x467a3a));m.position.set(x,h+1.5,z);m.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);WORLD.add(m)}}
+ const n=Math.max(1,Math.ceil(L/8)),ang=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+ for(let j=0;j<n;j++){const t0=j/n,t1=(j+1)/n,xa=a[0]+(b[0]-a[0])*t0,za=a[1]+(b[1]-a[1])*t0,xb=a[0]+(b[0]-a[0])*t1,zb=a[1]+(b[1]-a[1])*t1,ha=H(xa,za),hb=H(xb,zb),lo=Math.min(ha,hb)-.4,hi=Math.max(ha,hb)+9,sl=Math.hypot(xb-xa,zb-za);
+  const g=new THREE.PlaneGeometry(sl,hi-lo),uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*sl/1.1,uv.getY(k)*(hi-lo)/1.1);const m=new THREE.Mesh(g,LINK);m.position.set((xa+xb)/2,(lo+hi)/2,(za+zb)/2);m.rotation.y=ang;WORLD.add(m);
+  cyl(xa,(ha+hi)/2-.2,za,.14,hi-ha+.4,0x8d9196,6);bar([xa,hi,za],[xb,hi,zb],.12,0x8d9196);bar([xa,lo+.6,za],[xb,lo+.6,zb],.06,0x8d9196)}
+ cyl(b[0],(H(b[0],b[1])+H(b[0],b[1])+9)/2,b[1],.14,9.4,0x8d9196,6)}
 // trees in the gorge and along the lot
 const leaf=[0xd98a2b,0xe0b13a,0xb9562a,0x8a9a3c,0xc9732e,0x4d6b35];
 for(let i=0,k=0;i<400&&k<45;i++){const x=-95+rnd()*250,z=-58+rnd()*110;if(nearPL(FENCE,x,z).s>=0)continue;k++;const h0=H(x,z),h=30+rnd()*25;cyl(x,h0+h/2,z,.5,h,0x4b3a2c,5);const s=new THREE.Mesh(new THREE.IcosahedronGeometry(5+rnd()*4,0),M(leaf[k%6]));s.position.set(x,h0+h,z);WORLD.add(s)}
@@ -509,15 +515,16 @@ for(let i=0;i<14;i++){const px=-465,py=60+i*30;box(X(px)-.9,Z(py)-1.3,X(px)+.9,Z
 function gbox(px,py,w,d,h,c,y0=0){const x=X(px),z=Z(py),y=H(x,z)+y0,a=[x-w/2,z-d/2,x+w/2,z+d/2];OPB.push([...a,y,y+h]);FBX.push([...a,y,y+h]);WP.push([a[0],z,a[2],z,y,y+h],[x,a[1],x,a[3],y,y+h]);box(a[0],a[1],a[2],a[3],y,y+h,c);return y}
 // ground height for parked things: the street surface sits a little above the grass under it
 const gH=(x,z)=>H(x,z)+(nearPL(STR,x,z).d<11.5?.4:0);
-function car2(x,z,ang,c,big){const hl=big?8.6:7.4,hw=big?3.3:3,ht=big?6:4.3,sx=Math.sin(ang),sz=Math.cos(ang),yf=gH(x+sx*hl*.7,z+sz*hl*.7),yb=gH(x-sx*hl*.7,z-sz*hl*.7),y=(yf+yb)/2,g=new THREE.Group();
+// cars are a bit smaller than real ones and you can jump onto them: the hood and trunk first, then the roof
+function car2(x,z,ang,c,big){const hl=big?7.6:6.4,hw=big?2.9:2.6,bt=big?2.5:2,rt=big?4.3:3.25,sx=Math.sin(ang),sz=Math.cos(ang),yf=gH(x+sx*hl*.7,z+sz*hl*.7),yb=gH(x-sx*hl*.7,z-sz*hl*.7),y=(yf+yb)/2,g=new THREE.Group();
  g.position.set(x,y,z);g.rotation.order='YXZ';g.rotation.y=ang;g.rotation.x=-Math.atan2(yf-yb,hl*1.4);
  const bx=(x0,z0,x1,z1,y0,y1,col)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),col.isMaterial?col:M(col));m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g.add(m)},G=0x1e2833,K=0x151515;
- [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bx(a*hw-(a>0?.45:-.05),b*hl*.66-1.1,a*hw+(a>0?.05:.45),b*hl*.66+1.1,0,1.5,K));
- if(big){bx(-hw,-hl,hw,hl,.7,3.2,c);bx(-hw*.94,hl*.02,hw*.94,hl*.62,3.2,5.4,G);bx(-hw*.9,hl*.06,hw*.9,hl*.58,5.4,5.8,c);bx(-hw,-hl,-hw+.25,hl*.02,3.2,4.3,c);bx(hw-.25,-hl,hw,hl*.02,3.2,4.3,c);bx(-hw,-hl,hw,-hl+.25,3.2,4.3,c)}
- else{bx(-hw,-hl,hw,hl,.7,2.5,c);bx(-hw*.9,-hl*.32,hw*.9,hl*.3,2.5,3.8,G);bx(-hw*.86,-hl*.27,hw*.86,hl*.25,3.8,4.1,c)}
- bx(-hw*.75,hl,-hw*.35,hl+.04,1.6,2.1,B(0xfff4c2));bx(hw*.35,hl,hw*.75,hl+.04,1.6,2.1,B(0xfff4c2));bx(-hw*.8,-hl-.04,-hw*.4,-hl,1.6,2,B(0xff3030));bx(hw*.4,-hl-.04,hw*.8,-hl,1.6,2,B(0xff3030));bx(-hw-.02,hl-.3,hw+.02,hl+.15,.6,1.1,0x777777);bx(-hw-.02,-hl-.15,hw+.02,-hl+.3,.6,1.1,0x777777);WORLD.add(g);
- const C=[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl]].map(([lx,lz])=>[x+lx*sz+lz*sx,z-lx*sx+lz*sz]),y0=Math.min(yf,yb);
- C.forEach((p,i)=>{const q=C[(i+1)%4];OSEG.push([p[0],p[1],q[0],q[1],y0,y0+ht+.6]);WP.push([p[0],p[1],q[0],q[1],y0+.5,y0+ht])})}
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>bx(a*hw-(a>0?.4:-.05),b*hl*.66-.95,a*hw+(a>0?.05:.4),b*hl*.66+.95,0,1.3,K));
+ let c0,c1;if(big){c0=hl*.05;c1=hl*.6;bx(-hw,-hl,hw,hl,.6,bt,c);bx(-hw*.94,c0,hw*.94,c1,bt,rt-.3,G);bx(-hw*.9,c0+.1,hw*.9,c1-.1,rt-.3,rt,c);bx(-hw,-hl,-hw+.22,c0,bt,bt+.7,c);bx(hw-.22,-hl,hw,c0,bt,bt+.7,c);bx(-hw,-hl,hw,-hl+.22,bt,bt+.7,c)}
+ else{c0=-hl*.32;c1=hl*.3;bx(-hw,-hl,hw,hl,.55,bt,c);bx(-hw*.9,c0,hw*.9,c1,bt,rt-.25,G);bx(-hw*.86,c0+.1,hw*.86,c1-.1,rt-.25,rt,c)}
+ bx(-hw*.75,hl,-hw*.35,hl+.04,1.3,1.75,B(0xfff4c2));bx(hw*.35,hl,hw*.75,hl+.04,1.3,1.75,B(0xfff4c2));bx(-hw*.8,-hl-.04,-hw*.4,-hl,1.3,1.7,B(0xff3030));bx(hw*.4,-hl-.04,hw*.8,-hl,1.3,1.7,B(0xff3030));WORLD.add(g);
+ const y0=Math.min(yf,yb),cm=(c0+c1)/2;ORB.push({x,z,c:sz,s:sx,hw,hl,y0,y1:y+bt},{x:x+sx*cm,z:z+sz*cm,c:sz,s:sx,hw:hw*.9,hl:(c1-c0)/2,y0,y1:y+rt});
+ const C=[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl]].map(([lx,lz])=>[x+lx*sz+lz*sx,z-lx*sx+lz*sz]);C.forEach((p,i)=>{const q=C[(i+1)%4];WP.push([p[0],p[1],q[0],q[1],y0+.5,y+bt])})}
 // parked along Highland Pl: segment i to i+1 of the street, t along it, side 1 = house side, -1 = far side
 function park(i,t,side,c,big){const a=STR[i],b=STR[i+1],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l;let nx=-uz,nz=ux;const mx=a.x+dx*t,mz=a.z+dz*t;if(Math.hypot(mx+nx-39,mz+nz-28)>Math.hypot(mx-nx-39,mz-nz-28)){nx=-nx;nz=-nz}
  car2(mx+nx*7*side,mz+nz*7*side,Math.atan2(ux,uz),c,big)}
@@ -630,12 +637,14 @@ const flightE=(F,x,z)=>{const dx=x-F.ox,dz=z-F.oz,sp=dx*F.ux+dz*F.uz,t=-dx*F.uz+
 const inNbr=(x,z,y)=>NBR.find(n=>y<n.top&&poly(n.p,PX(x),PY(z)));
 function floorAt(x,z,y){const st=stairAt(x,z,y);if(st!==null)return st;if(inCore(x,z)){let b=FH[2];for(const F of FLIGHTS){if(!F.core)continue;const e=flightE(F,x,z);if(e!==null&&e<=y+.45&&e>b)b=e}return b}if(inFoot(x,z,y))return FH[lvOf(y)];let b=H(x,z);const px=PX(x),py=PY(z);for(const d of DECKS){if(d.y<=y+.45&&d.y>b&&poly(d.p,px,py)&&!(d.hole&&poly(d.hole,px,py)))b=d.y}return b}
 function ceilAt(x,z,y){if(inCore(x,z)){let c=FH[3]+CEIL[3];for(const F of FLIGHTS){if(!F.core)continue;const e=flightE(F,x,z);if(e!==null&&e>y+1&&e-.35<c)c=e-.35}return c}if(inFoot(x,z,y)){const l=lvOf(y);return FH[l]+CEIL[l]}let c=999;const px=PX(x),py=PY(z);for(const d of DECKS){if(d.y>y+1&&d.y-.5<c&&poly(d.p,px,py)&&!(d.hole&&poly(d.hole,px,py)))c=d.y-.5}return c}
-function support(o){let base=floorAt(o.x,o.z,o.y);const L=inFoot(o.x,o.z,o.y)?PB[lvOf(o.y)]:OPB;for(const b of L){if(o.x>b[0]&&o.x<b[2]&&o.z>b[1]&&o.z<b[3]&&b[5]<=o.y+.4&&b[5]>base)base=b[5]}return base}
+function support(o){let base=floorAt(o.x,o.z,o.y);for(const b of ORB){const dx=o.x-b.x,dz=o.z-b.z,lx=dx*b.c-dz*b.s,lz=dx*b.s+dz*b.c;if(Math.abs(lx)<b.hw&&Math.abs(lz)<b.hl&&b.y1<=o.y+.4&&b.y1>base)base=b.y1}const L=inFoot(o.x,o.z,o.y)?PB[lvOf(o.y)]:OPB;for(const b of L){if(o.x>b[0]&&o.x<b[2]&&o.z>b[1]&&o.z<b[3]&&b[5]<=o.y+.4&&b[5]>base)base=b[5]}return base}
+function segDist(x,z,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1e-6),0,1);return Math.hypot(x-ax-dx*t,z-az-dz*t)}
 function pushSeg(o,s,r){const dx=s[2]-s[0],dz=s[3]-s[1],l2=dx*dx+dz*dz||1e-6;const t=clamp(((o.x-s[0])*dx+(o.z-s[1])*dz)/l2,0,1),cx=s[0]+t*dx,cz=s[1]+t*dz;let ex=o.x-cx,ez=o.z-cz,d=Math.hypot(ex,ez);if(d<r){if(d<1e-5){ex=-dz;ez=dx;d=Math.hypot(ex,ez)}o.x=cx+ex/d*r;o.z=cz+ez/d*r}}
 function collide(o){const lv=lvOf(o.y),feet=o.y,head=o.y+o.h;
  for(let k=0;k<3;k++){const ind=poly(FOOT[lv],PX(o.x),PY(o.z));
   if(ind){for(const s of SEG[lv])pushSeg(o,s,RAD)}else{for(const s of OSEG){if(feet>=s[5]-.4||head<=s[4])continue;pushSeg(o,s,RAD)}}
-  for(const w of WINS){if(ind?w.f!==lv:(feet>=w.y1-.4||head<=w.y0))continue;if(w.broken&&feet>w.y0-.3)continue;pushSeg(o,[w.ax,w.az,w.bx,w.bz],RAD)}
+  for(const w of WINS){if(ind?w.f!==lv:(feet>=w.y1-.4||head<=w.y0))continue;if(!w.broken&&o===me&&!o.og&&feet>w.y0-.5&&segDist(o.x,o.z,w.ax,w.az,w.bx,w.bz)<RAD+.15){breakWindow(w,true);continue}if(w.broken&&feet>w.y0-.3)continue;pushSeg(o,[w.ax,w.az,w.bx,w.bz],RAD)}
+  if(!ind)for(const b of ORB){if(feet>=b.y1-.4||head<=b.y0)continue;const dx=o.x-b.x,dz=o.z-b.z;let lx=dx*b.c-dz*b.s,lz=dx*b.s+dz*b.c;const cx=clamp(lx,-b.hw,b.hw),cz=clamp(lz,-b.hl,b.hl);let ex=lx-cx,ez=lz-cz,d=Math.hypot(ex,ez);if(d>=RAD)continue;if(d<1e-5){const px=b.hw-Math.abs(lx),pz=b.hl-Math.abs(lz);if(px<pz)lx=Math.sign(lx||1)*(b.hw+RAD);else lz=Math.sign(lz||1)*(b.hl+RAD)}else{lx=cx+ex/d*RAD;lz=cz+ez/d*RAD}o.x=b.x+lx*b.c+lz*b.s;o.z=b.z-lx*b.s+lz*b.c}
   for(const b of (ind?PB[lv]:OPB)){if(feet>=b[5]-.4||head<=b[4])continue;const cx=clamp(o.x,b[0],b[2]),cz=clamp(o.z,b[1],b[3]);let ex=o.x-cx,ez=o.z-cz,d=Math.hypot(ex,ez);if(d<RAD){if(d<1e-5){const m=[o.x-b[0],b[2]-o.x,o.z-b[1],b[3]-o.z],i=m.indexOf(Math.min(...m));if(i===0)o.x=b[0]-RAD;else if(i===1)o.x=b[2]+RAD;else if(i===2)o.z=b[1]-RAD;else o.z=b[3]+RAD}else{o.x=cx+ex/d*RAD;o.z=cz+ez/d*RAD}}}}}
 function phys(o,dt){const base=support(o);if(o===me){if(!o.og)o.fallTop=Math.max(o.fallTop??o.y,o.y);else o.fallTop=null}
  if(o.vy>0||o.y>base+.6){o.vy-=GRAV*dt;o.y+=o.vy*dt;if(o.y<=base){o.y=base;o.vy=0;o.og=true}else o.og=false}
@@ -880,7 +889,7 @@ function trackKills(){for(const o of OTH.values()){for(const id of Object.keys(o
 
 // a sideways trackpad swipe would make the browser go Back and drop you out of the game
 addEventListener('wheel',e=>{if(e.target===cv||Math.abs(e.deltaX)>Math.abs(e.deltaY))e.preventDefault()},{passive:false});
-window.__hb={SEG,X,Z,PX,PY,H,floorAt,ceilAt,support,collide,phys,stairAt,inFoot,me,OSEG,OPB,WINS,PB,lvOf,FH,FOOT,DECKS,FLIGHTS,OTH,H_ST,JUMPV,poly};
+window.__hb={ORB,SEG,X,Z,PX,PY,H,floorAt,ceilAt,support,collide,phys,stairAt,inFoot,me,OSEG,OPB,WINS,PB,lvOf,FH,FOOT,DECKS,FLIGHTS,OTH,H_ST,JUMPV,poly};
 /* ================= main loop ================= */
 let last=performance.now(),sized='',miniT=0;
 function resize(){const w=innerWidth,h=innerHeight,key=w+'x'+h+'q'+SET.q;if(key===sized)return;sized=key;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5)*QUAL[SET.q]);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();vmCam.aspect=w/h;vmCam.updateProjectionMatrix()}

@@ -356,7 +356,7 @@ DECKS.forEach(d=>{if(d.nr)return;const hs=[d.hole,d.hole2].filter(Boolean);slab(
 const EDGE=[[505,206],[572,167],[977,507],[1000,742],[910,750]];
 [0,9].forEach(y=>EDGE.forEach((p,i)=>{if(i<EDGE.length-1)orail(y,p,EDGE[i+1])}));
 [[505,206],[572,167],[977,507],[1000,742],[910,750],[560,749],[560,615]].forEach((p,i,a)=>{if(i<a.length-1)orail(FH[3],p,a[i+1])});
-[[572,167],[700,275],[840,392],[977,507],[990,625],[1000,742],[910,750]].forEach(p=>box(X(p[0])-.3,Z(p[1])-.3,X(p[0])+.3,Z(p[1])+.3,-20,FH[3],0x4a4440));
+[[572,167],[700,275],[840,392],[977,507],[990,625],[1000,742],[910,750]].forEach(p=>{const x=X(p[0]),z=Z(p[1]);box(x-.3,z-.3,x+.3,z+.3,-20,FH[3],0x4a4440);OPB.push([x-.35,z-.35,x+.35,z+.35,-20,FH[3]]);WP.push([x-.3,z,x+.3,z,-20,FH[3]],[x,z-.3,x,z+.3,-20,FH[3]])});
 // black metal street stair up to the Apt #3 walkway (from your photo and the ApartmentFinder street photo)
 orail(9,[465,658],[465,700],0x1c1c1e);orail(9,[540,655],[540,700],0x1c1c1e);orail(9,[465,700],[470,700],0x1c1c1e);orail(9,[530,700],[540,700],0x1c1c1e);
 sideRails(FLIGHTS.find(F=>F.c===0x1c1c1e),-3);
@@ -390,7 +390,7 @@ function H(x,z){const f=nearPL(FENCE,x,z);if(f.s<0){const fh=lotH(f.x,f.z);retur
  for(let i=0;i<p.count;i++){const x=p.getX(i)+(x0+x1)/2,z=p.getZ(i)+(z0+z1)/2;inB[i]=poly(BOLD,PX(x),PY(z))?1:0;p.setXYZ(i,x,inB[i]?FH[2]-2:H(x,z),z);const c=gcol(x,z);col.push(c.r,c.g,c.b)}
  const ix=g.index.array,keep=[];const VX=j=>p.getX(j),VZ=j=>p.getZ(j),VY=j=>p.getY(j);
  const onDeck=(a,b,c)=>{if(Math.max(VY(a),VY(b),VY(c))<FH[2]+.2)return false;const P=[[VX(a),VZ(a)],[VX(b),VZ(b)],[VX(c),VZ(c)]],Q=[P[0],P[1],P[2],[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3],[(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2],[(P[1][0]+P[2][0])/2,(P[1][1]+P[2][1])/2],[(P[0][0]+P[2][0])/2,(P[0][1]+P[2][1])/2]];return Q.some(q=>poly(DECK,PX(q[0]),PY(q[1]))||poly(BOLD,PX(q[0]),PY(q[1])))};
- for(let i=0;i<ix.length;i+=3)if(!inB[ix[i]]&&!inB[ix[i+1]]&&!inB[ix[i+2]]&&!onDeck(ix[i],ix[i+1],ix[i+2]))keep.push(ix[i],ix[i+1],ix[i+2]);g.setIndex(keep);
+ for(let i=0;i<ix.length;i+=3)if(!inB[ix[i]]&&!inB[ix[i+1]]&&!inB[ix[i+2]]&&!(onDeck(ix[i],ix[i+1],ix[i+2])&&Math.min(VY(ix[i]),VY(ix[i+1]),VY(ix[i+2]))>FH[2]+.6))keep.push(ix[i],ix[i+1],ix[i+2]);g.setIndex(keep);
  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();const gt=grassM.map.clone();gt.repeat.set(40,45);gt.needsUpdate=true;const gm=new THREE.MeshLambertMaterial({map:gt,vertexColors:true});KEEP.add(new THREE.Mesh(g,gm));
  const v=[],uv=[],cl=[],id=[];const put=(x,z,h)=>{v.push(x,h,z);uv.push((x-x0)/(x1-x0),(z1-z)/(z1-z0));const c=gcol(x,z);cl.push(c.r,c.g,c.b);return v.length/3-1};
  BOLD.forEach((A,i)=>{if(i===5||i===6)return;const B=BOLD[(i+1)%BOLD.length],ax=X(A[0]),az=Z(A[1]),bx=X(B[0]),bz=Z(B[1]),Ln=Math.hypot(bx-ax,bz-az);if(Ln<.3)return;const ux=(bx-ax)/Ln,uz=(bz-az)/Ln;let nx=-uz,nz=ux;if(poly(BOLD,PX((ax+bx)/2+nx),PY((az+bz)/2+nz))){nx=-nx;nz=-nz}
@@ -684,7 +684,8 @@ const wOf=id=>{if(gameMode==='gun')return Math.min(NL-1,kills(id));const p=id===
 const streak=id=>{const p=id===myId?me:OTH.get(id);if(!p)return 0;if(p===me||p.bot)return Math.max(0,kills(id)-(p.kd|0));return clamp(+p.ks|0,0,999)};
 
 /* ================= world queries ================= */
-function stairAt(x,z,y){let best=null,bd=2.6;for(const F of FLIGHTS){const dx=x-F.ox,dz=z-F.oz,sp=dx*F.ux+dz*F.uz,t=-dx*F.uz+dz*F.ux;if(sp<0||sp>F.L||Math.abs(t)>F.w/2)continue;const e=F.ea+(F.eb-F.ea)*sp/F.L,d=Math.abs(e-y);if(d<bd){bd=d;best=e}}return best}
+// the step under you: the highest tread at or a little above your feet, within a jump's height below, so jumping on a flight never drops you to the floor under it
+function stairAt(x,z,y){let best=null;for(const F of FLIGHTS){const dx=x-F.ox,dz=z-F.oz,sp=dx*F.ux+dz*F.uz,t=-dx*F.uz+dz*F.ux;if(sp<0||sp>F.L||Math.abs(t)>F.w/2)continue;const e=F.ea+(F.eb-F.ea)*sp/F.L;if(e<=y+1.2&&e>=y-3.6&&(best===null||e>best))best=e}return best}
 const inFoot=(x,z,y)=>poly(FOOT[lvOf(y)],PX(x),PY(z));
 const inCore=(x,z)=>x>X(27)&&x<X(126)&&z>Z(55)&&z<Z(205);
 const flightE=(F,x,z)=>{const dx=x-F.ox,dz=z-F.oz,sp=dx*F.ux+dz*F.uz,t=-dx*F.uz+dz*F.ux;return(sp<-.05||sp>F.L+.05||Math.abs(t)>F.w/2)?null:F.ea+(F.eb-F.ea)*clamp(sp/F.L,0,1)};

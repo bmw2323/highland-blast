@@ -169,8 +169,8 @@ const H_ST=5.4,H_CR=2.6,EYE_ST=5,EYE_CR=2.05,GRAV=34,JUMPV=14,RAD=.8;
 const SHELL=[[25,50],[350,50],[400,100],[865,585],[910,750],[540,748],[540,655],[465,658],[465,615],[285,615],[285,350],[240,350],[200,302],[25,300]];
 const BOLD=[[25,50],[350,50],[400,100],[505,105],[510,185],[496,200],[865,585],[910,750],[540,748],[540,655],[465,658],[465,615],[285,615],[285,300],[25,300]];
 // basement: the old mechanical and storage rooms are now a covered deck under Apt #2
-const BSHELL=[[25,50],[350,50],[400,100],[505,105],[510,185],[496,200],[574,281],[489,281],[556,615],[285,615],[285,300],[25,300]];
-const BDECK=[[496,200],[505,206],[865,585],[910,750],[540,748],[540,655],[465,658],[465,615],[556,615],[489,281],[574,281]];
+const BSHELL=[[25,50],[350,50],[400,100],[505,105],[510,185],[496,200],[489,281],[556,615],[285,615],[285,300],[25,300]];
+const BDECK=[[496,200],[505,206],[865,585],[910,750],[540,748],[540,655],[465,658],[465,615],[556,615],[489,281]];
 const TSHELL=[[25,50],[350,50],[400,100],[560,267],[560,615],[465,615],[285,615],[285,350],[240,350],[200,302],[25,300]];
 const FOOT=[SHELL,SHELL,BSHELL,TSHELL];
 const DECK=[[505,206],[572,167],[977,507],[1000,742],[910,750],[865,585]];
@@ -178,14 +178,14 @@ const ROOFDECK=[[505,206],[572,167],[977,507],[1000,742],[910,750],[560,749],[56
 // gorge-side deck stairs: three separate straight flights, never stacked on top of each other, so nothing can clip.
 // basement deck -> Apt #2 deck and Apt #2 deck -> Apt #3 deck run along the outer edge; Apt #3 deck -> roof runs along the east end
 const PATH=(a,b,w)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l,h=w/2;return[[a[0]-uz*h,a[1]+ux*h],[b[0]-uz*h,b[1]+ux*h],[b[0]+uz*h,b[1]-ux*h],[a[0]+uz*h,a[1]-ux*h]]};
-const FA=[[587.2,218.9],[721.1,331.5]],FB=[[755.6,360.4],[889.6,473]],FC=[[948.5,525],[965.6,699]],FW=45;
+const FD=[[955,600],[955,745]],FA=[[587.2,218.9],[721.1,331.5]],FB=[[755.6,360.4],[889.6,473]],FC=[[948.5,525],[965.6,699]],FW=45;
 const LANDING=[[465,658],[540,655],[540,700],[465,700]];
 const CORE=[[27,55],[126,55],[126,205],[27,205]];
 const W=(t,w=3,lo=2.2,hi=6.9)=>[t,w,lo,hi,'w'],O=(t,w=4.2)=>[t,w,0,DW,'d'],OX=(t,w=3.6)=>[t,w,0,DW,'x'];
 const SHELLOPS=[
  {0:[W(.5),W(.75)],1:[W(.5,2.5)],2:[W(.06),W(.18),W(.27),W(.45),W(.6),OX(.87,4),W(.95)],3:[W(.16),W(.7)],4:[W(.15),W(.4),W(.82,3.2)],6:[W(.5,2.4)],8:[OX(.3),W(.75)],9:[W(.3),W(.7)],11:[W(.5,2.5)],12:[W(.2)]},
  {0:[W(.5),W(.75)],1:[W(.5,2.5)],2:[W(.06),W(.18),W(.27),OX(.55,4),OX(.67,4),W(.87),W(.95)],3:[W(.35),W(.75)],4:[W(.15),W(.4),W(.82)],6:[OX(.5)],8:[W(.5,2.6)],9:[W(.17,2.6),W(.5),W(.8)],11:[W(.5,2.5)],12:[W(.2)]},
- {0:[W(.45),W(.86)],1:[W(.5,2.5)],2:[W(.5)],3:[OX(.5)],5:[OX(.29)],6:[W(.5)],7:[OX(.2,4),W(.45),W(.7),W(.9)],8:[W(.5)],9:[W(.3),OX(.6)],10:[W(.4),W(.75)],11:[OX(.17)]},
+ {0:[W(.45),W(.86)],1:[W(.5,2.5)],2:[W(.5)],3:[OX(.5)],5:[OX(.5)],6:[OX(.2,4),W(.45),W(.7),W(.9)],7:[W(.5)],8:[W(.3),OX(.6)],9:[W(.4),W(.75)],10:[OX(.17)]},
  {0:[W(.428),W(.65),W(.8)],1:[W(.5,2.5)],2:[W(.25,3,1.2,7.6),W(.6,3,1.2,7.6),W(.9,3,1.2,7.6)],3:[OX(.2,5),W(.45,4,1.2,7.6),OX(.7,5)],4:[W(.5)],5:[W(.367,2.8),W(.7)],6:[W(.3),W(.7)],8:[W(.5,2.5)],9:[W(.3),W(.7)],10:[W(.3)]}
 ];
 const INNER=[
@@ -213,7 +213,7 @@ const FLIGHTS=[
  // indoor stairwell (x 27-126, y 55-205 on every floor): from each floor the west lane goes up to a half landing at the north end,
  // then the east lane comes back south to the next floor. West lane = up, east lane = down, on every floor
  ...[[FH[2],0],[0,9],[9,FH[3]]].flatMap(([lo,hi])=>{const m=(lo+hi)/2;return[mkF([51.5,205],[51.5,95],48,lo,m,{c:0x9c6b3e,n:8,core:1}),mkF([76.5,95],[76.5,55],99,m,m,{c:0x9c6b3e,n:1,core:1,flat:1}),mkF([101.5,95],[101.5,205],48,m,hi,{c:0x9c6b3e,n:8,core:1})]}),
- mkF(FA[0],FA[1],FW,FH[2],0,{n:13,deck:1}),mkF(FB[0],FB[1],FW,0,9,{n:13,deck:1}),mkF(FC[0],FC[1],FW,9,FH[3],{n:14,deck:1}),
+ mkF(FA[0],FA[1],FW,FH[2],0,{n:13,deck:1}),mkF(FB[0],FB[1],FW,0,9,{n:13,deck:1}),mkF(FC[0],FC[1],FW,9,FH[3],{n:14,deck:1}),mkF(FD[0],FD[1],FW,FH[2],0,{n:13,deck:1}),
  mkF([500,880],[500,700],60,0,9,{c:0x1c1c1e,n:14})
 ];
 // spawns: [level or 'g' for ground, plan px x, plan px y]
@@ -349,10 +349,11 @@ function orail(y,a,b,col=0x3f3a35,ht=2.3,block=true){const ax=X(a[0]),az=Z(a[1])
 [[[910,750],[540,748]],[[540,748],[540,655]],[[540,655],[465,658]],[[465,658],[465,615]]].forEach(([a,b])=>{OSEG.push([X(a[0]),Z(a[1]),X(b[0]),Z(b[1]),FH[2]-1,.3]);WP.push([X(a[0]),Z(a[1]),X(b[0]),Z(b[1]),FH[2]-1,.3]);
  const ax=X(a[0]),az=Z(a[1]),bx=X(b[0]),bz=Z(b[1]),L=Math.hypot(bx-ax,bz-az),m=new THREE.Mesh(new THREE.BoxGeometry(L+.8,.3-FH[2]+.5,.8),M(0x9a958c));m.position.set((ax+bx)/2,(FH[2]-.5+.3)/2,(az+bz)/2);m.rotation.y=-Math.atan2(bz-az,bx-ax);WORLD.add(m)});
 slab(BDECK,FH[2]+CEIL[2],false,M(0x8a8178));
-const DECKS=[{p:DECK,y:FH[2]},{p:BDECK,y:FH[2]},{p:DECK,y:0,hole:PATH(...FA,FW+4)},{p:DECK,y:9,hole:PATH(...FB,FW+4)},{p:ROOFDECK,y:FH[3],hole:PATH(...FC,FW+4)},{p:LANDING,y:9},{p:BSHELL,y:0,nr:1},{p:SHELL,y:0,nr:1},{p:SHELL,y:TOP+.2,nr:1}];
-DECKS.forEach(d=>{if(d.nr)return;slab(d.p,d.y+.03,true,deckM,d.hole?[d.hole]:[]);slab(d.p,d.y-.45,false,M(0x6f6458),d.hole?[d.hole]:[])});
+const HOLE=(d,px,py)=>(d.hole&&poly(d.hole,px,py))||(d.hole2&&poly(d.hole2,px,py));
+const DECKS=[{p:DECK,y:FH[2]},{p:BDECK,y:FH[2]},{p:DECK,y:0,hole:PATH(...FA,FW+4),hole2:PATH(...FD,FW+4)},{p:DECK,y:9,hole:PATH(...FB,FW+4)},{p:ROOFDECK,y:FH[3],hole:PATH(...FC,FW+4)},{p:LANDING,y:9},{p:BSHELL,y:0,nr:1},{p:SHELL,y:0,nr:1},{p:SHELL,y:TOP+.2,nr:1}];
+DECKS.forEach(d=>{if(d.nr)return;const hs=[d.hole,d.hole2].filter(Boolean);slab(d.p,d.y+.03,true,deckM,hs);slab(d.p,d.y-.45,false,M(0x6f6458),hs)});
 const EDGE=[[505,206],[572,167],[977,507],[1000,742],[910,750]];
-[FH[2],0,9].forEach(y=>EDGE.forEach((p,i)=>{if(i<EDGE.length-1)orail(y,p,EDGE[i+1])}));
+[FH[2],0,9].forEach(y=>EDGE.forEach((p,i)=>{if(i>=EDGE.length-1)return;if(y===0&&i===EDGE.length-2){orail(0,p,[983,743.5]);orail(0,[927,748.5],EDGE[i+1])}else orail(y,p,EDGE[i+1])}));
 [[505,206],[572,167],[977,507],[1000,742],[910,750],[560,749],[560,615]].forEach((p,i,a)=>{if(i<a.length-1)orail(FH[3],p,a[i+1])});
 [[572,167],[700,275],[840,392],[977,507],[990,625],[1000,742],[910,750]].forEach(p=>box(X(p[0])-.3,Z(p[1])-.3,X(p[0])+.3,Z(p[1])+.3,-20,FH[3],0x4a4440));
 // black metal street stair up to the Apt #3 walkway (from your photo and the ApartmentFinder street photo)
@@ -383,14 +384,19 @@ function H(x,z){const f=nearPL(FENCE,x,z);if(f.s<0){const fh=lotH(f.x,f.z);retur
 {const x0=-100,x1=160,z0=-60,z1=200,st=2.5,nx=Math.round((x1-x0)/st),nz=Math.round((z1-z0)/st);const g=new THREE.PlaneGeometry(x1-x0,z1-z0,nx,nz);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=[],inB=new Uint8Array(p.count);
  const gcol=(x,z)=>{const gorge=nearPL(FENCE,x,z).s<0,c=new THREE.Color(gorge?0x4f5a3a:0x7d8a5a);if(gorge)c.lerp(new THREE.Color(0x6b5a44),.3);return c};
  for(let i=0;i<p.count;i++){const x=p.getX(i)+(x0+x1)/2,z=p.getZ(i)+(z0+z1)/2;inB[i]=poly(BOLD,PX(x),PY(z))?1:0;p.setXYZ(i,x,inB[i]?FH[2]-2:H(x,z),z);const c=gcol(x,z);col.push(c.r,c.g,c.b)}
- const ix=g.index.array,keep=[];for(let i=0;i<ix.length;i+=3)if(!inB[ix[i]]&&!inB[ix[i+1]]&&!inB[ix[i+2]])keep.push(ix[i],ix[i+1],ix[i+2]);g.setIndex(keep);
+ const ix=g.index.array,keep=[];const VX=j=>p.getX(j),VZ=j=>p.getZ(j),VY=j=>p.getY(j);
+ const onDeck=(a,b,c)=>{if(Math.max(VY(a),VY(b),VY(c))<FH[2]+.2)return false;const P=[[VX(a),VZ(a)],[VX(b),VZ(b)],[VX(c),VZ(c)]],Q=[P[0],P[1],P[2],[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3],[(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2],[(P[1][0]+P[2][0])/2,(P[1][1]+P[2][1])/2],[(P[0][0]+P[2][0])/2,(P[0][1]+P[2][1])/2]];return Q.some(q=>poly(DECK,PX(q[0]),PY(q[1]))||poly(BOLD,PX(q[0]),PY(q[1])))};
+ for(let i=0;i<ix.length;i+=3)if(!inB[ix[i]]&&!inB[ix[i+1]]&&!inB[ix[i+2]]&&!onDeck(ix[i],ix[i+1],ix[i+2]))keep.push(ix[i],ix[i+1],ix[i+2]);g.setIndex(keep);
  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();const gt=grassM.map.clone();gt.repeat.set(40,45);gt.needsUpdate=true;const gm=new THREE.MeshLambertMaterial({map:gt,vertexColors:true});KEEP.add(new THREE.Mesh(g,gm));
  const v=[],uv=[],cl=[],id=[];const put=(x,z,h)=>{v.push(x,h,z);uv.push((x-x0)/(x1-x0),(z1-z)/(z1-z0));const c=gcol(x,z);cl.push(c.r,c.g,c.b);return v.length/3-1};
- BOLD.forEach((A,i)=>{const B=BOLD[(i+1)%BOLD.length],ax=X(A[0]),az=Z(A[1]),bx=X(B[0]),bz=Z(B[1]),Ln=Math.hypot(bx-ax,bz-az);if(Ln<.3)return;const ux=(bx-ax)/Ln,uz=(bz-az)/Ln;let nx=-uz,nz=ux;if(poly(BOLD,PX((ax+bx)/2+nx),PY((az+bz)/2+nz))){nx=-nx;nz=-nz}
+ BOLD.forEach((A,i)=>{if(i===5||i===6)return;const B=BOLD[(i+1)%BOLD.length],ax=X(A[0]),az=Z(A[1]),bx=X(B[0]),bz=Z(B[1]),Ln=Math.hypot(bx-ax,bz-az);if(Ln<.3)return;const ux=(bx-ax)/Ln,uz=(bz-az)/Ln;let nx=-uz,nz=ux;if(poly(BOLD,PX((ax+bx)/2+nx),PY((az+bz)/2+nz))){nx=-nx;nz=-nz}
   const out=(x,z)=>!poly(BOLD,PX(x),PY(z)),s0=out(ax-ux*2+nx*2,az-uz*2+nz*2)?-4:0,s1=out(bx+ux*2+nx*2,bz+uz*2+nz*2)?Ln+4:Ln,n=Math.max(2,Math.ceil((s1-s0)/1.25));let prev=null;
   for(let j=0;j<=n;j++){const s=s0+(s1-s0)*j/n,qx=ax+ux*s,qz=az+uz*s,hi=H(qx+nx*.7,qz+nz*.7)+.05,ho=H(qx+nx*4.5,qz+nz*4.5)+.05,a1=put(qx+nx*.3,qz+nz*.3,hi),a2=put(qx+nx*4.5,qz+nz*4.5,ho);if(prev)id.push(prev[0],prev[1],a1,prev[1],a2,a1);prev=[a1,a2]}});
  const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.Float32BufferAttribute(v,3));ag.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));ag.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));ag.setIndex(id);ag.computeVertexNormals();
  KEEP.add(new THREE.Mesh(ag,Object.assign(gm.clone(),{side:THREE.DoubleSide})))}
+[[[977,507],[1000,742]],[[1000,742],[910,750]]].forEach(([a,b])=>{const n=12;for(let i=0;i<n;i++){const p0=[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n],p1=[a[0]+(b[0]-a[0])*(i+1)/n,a[1]+(b[1]-a[1])*(i+1)/n];
+ const ax=X(p0[0]),az=Z(p0[1]),bx=X(p1[0]),bz=Z(p1[1]),L=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/L,nz=(bx-ax)/L;let top=-99;for(const t of [0,.5,1])for(const sd of [1,-1]){const hh=H(ax+(bx-ax)*t+nx*2*sd,az+(bz-az)*t+nz*2*sd);if(!poly(DECK,PX(ax+(bx-ax)*t+nx*2*sd),PY(az+(bz-az)*t+nz*2*sd)))top=Math.max(top,hh)}
+ if(top<FH[2]+.6)continue;top=Math.min(top+.05,0);const mxp=(p0[0]+p1[0])/2;if(a[0]===1000&&b[0]===910&&mxp>925&&mxp<985)top=-.7;OSEG.push([ax,az,bx,bz,FH[2]-1,top]);WP.push([ax,az,bx,bz,FH[2]-1,top]);let ox=nx,oz=nz;if(poly(DECK,PX((ax+bx)/2+nx*2),PY((az+bz)/2+nz*2))){ox=-nx;oz=-nz}const m=new THREE.Mesh(new THREE.BoxGeometry(L+.3,top-FH[2]+.5,3.2),M(0x9a958c));m.position.set((ax+bx)/2+ox*1.45,(FH[2]-.5+top)/2,(az+bz)/2+oz*1.45);m.rotation.y=-Math.atan2(bz-az,bx-ax);WORLD.add(m)}});
 // Highland Place, draped on the terrain
 function RH(x,z){return H(x,z)+.4}
 {// the street is level side to side (cut into the hill like the real one) and follows the slope along its length; joints are mitered so nothing pokes out
@@ -677,8 +683,8 @@ const inFoot=(x,z,y)=>poly(FOOT[lvOf(y)],PX(x),PY(z));
 const inCore=(x,z)=>x>X(27)&&x<X(126)&&z>Z(55)&&z<Z(205);
 const flightE=(F,x,z)=>{const dx=x-F.ox,dz=z-F.oz,sp=dx*F.ux+dz*F.uz,t=-dx*F.uz+dz*F.ux;return(sp<-.05||sp>F.L+.05||Math.abs(t)>F.w/2)?null:F.ea+(F.eb-F.ea)*clamp(sp/F.L,0,1)};
 const inNbr=(x,z,y)=>NBR.find(n=>y<n.top&&poly(n.p,PX(x),PY(z)));
-function floorAt(x,z,y){const st=stairAt(x,z,y);if(st!==null)return st;if(inCore(x,z)){let b=FH[2];for(const F of FLIGHTS){if(!F.core)continue;const e=flightE(F,x,z);if(e!==null&&e<=y+.45&&e>b)b=e}return b}if(inFoot(x,z,y))return FH[lvOf(y)];const px=PX(x),py=PY(z);let b=poly(BDECK,px,py)?FH[2]-2:H(x,z);for(const d of DECKS){if(d.y<=y+.45&&d.y>b&&poly(d.p,px,py)&&!(d.hole&&poly(d.hole,px,py)))b=d.y}return b}
-function ceilAt(x,z,y){if(inCore(x,z)){let c=FH[3]+CEIL[3];for(const F of FLIGHTS){if(!F.core)continue;const e=flightE(F,x,z);if(e!==null&&e>y+1&&e-.35<c)c=e-.35}return c}if(inFoot(x,z,y)){const l=lvOf(y);return FH[l]+CEIL[l]}let c=999;const px=PX(x),py=PY(z);for(const d of DECKS){if(d.y>y+1&&d.y-.5<c&&poly(d.p,px,py)&&!(d.hole&&poly(d.hole,px,py)))c=d.y-.5}return c}
+function floorAt(x,z,y){const st=stairAt(x,z,y);if(st!==null)return st;if(inCore(x,z)){let b=FH[2];for(const F of FLIGHTS){if(!F.core)continue;const e=flightE(F,x,z);if(e!==null&&e<=y+.45&&e>b)b=e}return b}if(inFoot(x,z,y))return FH[lvOf(y)];const px=PX(x),py=PY(z);let b=(poly(BDECK,px,py)||poly(DECK,px,py))?FH[2]-2:H(x,z);for(const d of DECKS){if(d.y<=y+.45&&d.y>b&&poly(d.p,px,py)&&!HOLE(d,px,py))b=d.y}return b}
+function ceilAt(x,z,y){if(inCore(x,z)){let c=FH[3]+CEIL[3];for(const F of FLIGHTS){if(!F.core)continue;const e=flightE(F,x,z);if(e!==null&&e>y+1&&e-.35<c)c=e-.35}return c}if(inFoot(x,z,y)){const l=lvOf(y);return FH[l]+CEIL[l]}let c=999;const px=PX(x),py=PY(z);for(const d of DECKS){if(d.y>y+1&&d.y-.5<c&&poly(d.p,px,py)&&!HOLE(d,px,py))c=d.y-.5}return c}
 function support(o){let base=floorAt(o.x,o.z,o.y);for(const b of ORB){const dx=o.x-b.x,dz=o.z-b.z,lx=dx*b.c-dz*b.s,lz=dx*b.s+dz*b.c;if(Math.abs(lx)<b.hw&&Math.abs(lz)<b.hl&&b.y1<=o.y+.4&&b.y1>base)base=b.y1}const L=inFoot(o.x,o.z,o.y)?PB[lvOf(o.y)]:OPB;for(const b of L){if(o.x>b[0]&&o.x<b[2]&&o.z>b[1]&&o.z<b[3]&&b[5]<=o.y+.4&&b[5]>base)base=b[5]}return base}
 function segDist(x,z,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1e-6),0,1);return Math.hypot(x-ax-dx*t,z-az-dz*t)}
 function pushSeg(o,s,r){const dx=s[2]-s[0],dz=s[3]-s[1],l2=dx*dx+dz*dz||1e-6;const t=clamp(((o.x-s[0])*dx+(o.z-s[1])*dz)/l2,0,1),cx=s[0]+t*dx,cz=s[1]+t*dz;let ex=o.x-cx,ez=o.z-cz,d=Math.hypot(ex,ez);if(d<r){if(d<1e-5){ex=-dz;ez=dx;d=Math.hypot(ex,ez)}o.x=cx+ex/d*r;o.z=cz+ez/d*r}}
@@ -695,7 +701,7 @@ function phys(o,dt){const base=support(o);if(o===me){if(!o.og)o.fallTop=Math.max
  const c=ceilAt(o.x,o.z,o.y);if(o.y+o.h>c){o.y=Math.max(base,c-o.h);if(o.vy>0)o.vy=0}
  o.lvl=lvOf(o.y)}
 function fireballFloorCeil(x,y,z){if(inCore(x,z))return[FH[2],FH[3]+CEIL[3]];if(inFoot(x,z,y)){const l=lvOf(y);return[FH[l],FH[l]+CEIL[l]]}const n=inNbr(x,z,y);if(n)return[n.top,999];
- let f=H(x,z),c=999;const px=PX(x),py=PY(z);for(const d of DECKS){if(!poly(d.p,px,py)||(d.hole&&poly(d.hole,px,py)))continue;if(d.y<=y&&d.y>f)f=d.y;else if(d.y>y&&d.y-.5<c)c=d.y-.5}return[f,c]}
+ let f=H(x,z),c=999;const px=PX(x),py=PY(z);for(const d of DECKS){if(!poly(d.p,px,py)||HOLE(d,px,py))continue;if(d.y<=y&&d.y>f)f=d.y;else if(d.y>y&&d.y-.5<c)c=d.y-.5}return[f,c]}
 function blocked(ax,ay,az,bx,by,bz){if(lvOf(ay)!==lvOf(by)&&inFoot(ax,az,ay)&&inFoot(bx,bz,by)&&!(inCore(ax,az)&&inCore(bx,bz)))return true;for(const w of WP){const t=segT(ax,az,bx,bz,w[0],w[1],w[2],w[3]);if(t!==null){const y=ay+(by-ay)*t;if(y>=w[4]&&y<=w[5])return true}}return false}
 function capDist(px,py,pz,x,feet,z,cr){const y=clamp(py,feet+.4,feet+(cr?2.4:5));return Math.hypot(px-x,py-y,pz-z)}
 const spawnY=s=>s[0]==='g'?H(X(s[1]),Z(s[2])):FH[s[0]];

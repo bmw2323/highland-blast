@@ -324,7 +324,7 @@ for(let f=0;f<4;f++){const P=FOOT[f];P.forEach((p,i)=>wall(f,p,P[(i+1)%P.length]
 slab([[650,525],[762,478],[865,585],[910,750],[655,748],[655,612]],CEIL[0]-.05,false,dropM);
 slab([[645,570],[774,490],[865,585],[910,750],[645,748]],TOP-.05,false,MD(0x5f6166));slab([[290,360],[490,360],[490,525],[285,525]],TOP-.05,false,MD(0x5f6166));
 const pipe=(a,b,y)=>{const ax=X(a[0]),az=Z(a[1]),bx=X(b[0]),bz=Z(b[1]),L=Math.hypot(bx-ax,bz-az);const m=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,L,6),M(0x18191b));m.position.set((ax+bx)/2,y,(az+bz)/2);m.rotation.z=Math.PI/2;m.rotation.y=-Math.atan2(bz-az,bx-ax);WORLD.add(m)};
-pipe([655,610],[860,610],18);pipe([655,700],[890,700],18);pipe([300,450],[470,450],18);pipe([560,380],[840,380],-1.4);pipe([560,420],[860,560],-1.6);
+pipe([655,610],[860,610],18);pipe([655,700],[890,700],18);pipe([300,450],[470,450],18);
 // stair treads for every flight (thin, so scissor flights can stack)
 const bar=(a,b,th,col)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=new THREE.Mesh(new THREE.BoxGeometry(th,th,A.distanceTo(B)),M(col));m.position.copy(A).add(B).multiplyScalar(.5);m.lookAt(B);WORLD.add(m)};
 function flightMesh(F,col,n){const nx=-F.uz,nz=F.ux,yaw=Math.atan2(F.ux,F.uz);for(let i=0;i<n;i++){const sm=(i+.5)/n*F.L,e=F.ea+(F.eb-F.ea)*(i+1)/n,m=new THREE.Mesh(new THREE.BoxGeometry(F.w-.1,.28,F.L/n+.02),M(col));m.position.set(F.ox+F.ux*sm,e-.14,F.oz+F.uz*sm);m.rotation.y=yaw;WORLD.add(m)}
@@ -345,15 +345,16 @@ irail(2,[77,205],[126,205]);irail(3,[27,205],[76,205]);
 // outdoor rails (they block by height, so a rail on one deck never blocks the deck above or below)
 function orail(y,a,b,col=0x3f3a35,ht=2.3,block=true){const ax=X(a[0]),az=Z(a[1]),bx=X(b[0]),bz=Z(b[1]),L=Math.hypot(bx-ax,bz-az);const m=new THREE.Mesh(new THREE.BoxGeometry(L,.22,.22),M(col));m.position.set((ax+bx)/2,y+ht,(az+bz)/2);m.rotation.y=-Math.atan2(bz-az,bx-ax);WORLD.add(m);
  const n=Math.max(2,Math.round(L/3));for(let i=0;i<=n;i++){const t=i/n;box(ax+(bx-ax)*t-.08,az+(bz-az)*t-.08,ax+(bx-ax)*t+.08,az+(bz-az)*t+.08,y,y+ht,col)}if(block){OSEG.push([ax,az,bx,bz,y,y+ht]);WP.push([ax,az,bx,bz,y,y+ht])}}
+[[496,200],[489,281],[556,615]].forEach(([px,py])=>{const x=X(px),z=Z(py),m=new THREE.Mesh(new THREE.BoxGeometry(1.1,EXTH[2],1.1),BRICK);m.position.set(x,FH[2]+EXTH[2]/2,z);WORLD.add(m)});
 // the new basement deck sits under Apt #2: earth retaining walls on the street side, Apt #2's floor overhead
 [[[910,750],[540,748]],[[540,748],[540,655]],[[540,655],[465,658]],[[465,658],[465,615]]].forEach(([a,b])=>{OSEG.push([X(a[0]),Z(a[1]),X(b[0]),Z(b[1]),FH[2]-1,.3]);WP.push([X(a[0]),Z(a[1]),X(b[0]),Z(b[1]),FH[2]-1,.3]);
- const ax=X(a[0]),az=Z(a[1]),bx=X(b[0]),bz=Z(b[1]),L=Math.hypot(bx-ax,bz-az),m=new THREE.Mesh(new THREE.BoxGeometry(L+.8,.3-FH[2]+.5,.8),M(0x9a958c));m.position.set((ax+bx)/2,(FH[2]-.5+.3)/2,(az+bz)/2);m.rotation.y=-Math.atan2(bz-az,bx-ax);WORLD.add(m)});
-slab(BDECK,FH[2]+CEIL[2],false,M(0x8a8178));
+ const ax=X(a[0]),az=Z(a[1]),bx=X(b[0]),bz=Z(b[1]),L=Math.hypot(bx-ax,bz-az),m=new THREE.Mesh(new THREE.BoxGeometry(L+.8,.3-FH[2]+.5,.8),BRICK);m.position.set((ax+bx)/2,(FH[2]-.5+.3)/2,(az+bz)/2);m.rotation.y=-Math.atan2(bz-az,bx-ax);WORLD.add(m)});
+slab(BDECK,-.47,false,M(0x6f6458));
 const HOLE=(d,px,py)=>(d.hole&&poly(d.hole,px,py))||(d.hole2&&poly(d.hole2,px,py));
 const DECKS=[{p:DECK,y:FH[2]},{p:BDECK,y:FH[2]},{p:DECK,y:0,hole:PATH(...FA,FW+4)},{p:DECK,y:9,hole:PATH(...FB,FW+4)},{p:ROOFDECK,y:FH[3],hole:PATH(...FC,FW+4)},{p:LANDING,y:9},{p:BSHELL,y:0,nr:1},{p:SHELL,y:0,nr:1},{p:SHELL,y:TOP+.2,nr:1}];
 DECKS.forEach(d=>{if(d.nr)return;const hs=[d.hole,d.hole2].filter(Boolean);slab(d.p,d.y+.03,true,deckM,hs);slab(d.p,d.y-.45,false,M(0x6f6458),hs)});
 const EDGE=[[505,206],[572,167],[977,507],[1000,742],[910,750]];
-[FH[2],0,9].forEach(y=>EDGE.forEach((p,i)=>{if(i>=EDGE.length-1)return;if(y===FH[2]&&i===2){const q=EDGE[i+1],L=(t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];orail(y,p,L(.2));orail(y,L(.42),q)}else orail(y,p,EDGE[i+1])}));
+[0,9].forEach(y=>EDGE.forEach((p,i)=>{if(i<EDGE.length-1)orail(y,p,EDGE[i+1])}));
 [[505,206],[572,167],[977,507],[1000,742],[910,750],[560,749],[560,615]].forEach((p,i,a)=>{if(i<a.length-1)orail(FH[3],p,a[i+1])});
 [[572,167],[700,275],[840,392],[977,507],[990,625],[1000,742],[910,750]].forEach(p=>box(X(p[0])-.3,Z(p[1])-.3,X(p[0])+.3,Z(p[1])+.3,-20,FH[3],0x4a4440));
 // black metal street stair up to the Apt #3 walkway (from your photo and the ApartmentFinder street photo)
@@ -377,6 +378,8 @@ const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // east of the house the yard rolls down to the bottom deck as a walkable grass slope instead of a cliff
 function lotH(x,z){const k=sm(64,72,x);let b=FH[2]*(1-sm(14,20.5,x)*(sm(40,45,z)*(1-k)+sm(40,60,z)*k));
  if(poly(DECK,PX(x),PY(z)))return FH[2]-.4;
+ {const px=PX(x),py=PY(z);if(px>840){const sd=(a,c)=>{const dx=c[0]-a[0],dy=c[1]-a[1],t=clamp(((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(px-a[0]-dx*t,py-a[1]-dy*t)/12.5};
+  const d=Math.min(sd([977,507],[1000,742]),sd([1000,742],[910,750])),w=(1-sm(0,15,d))*sm(850,915,px);b+=(FH[2]-b)*w;}}
  const out=Math.max(-40-x,x-115,z-110,0);b+=(ned(x,z)-b)*sm(0,35,out);
  const s=nearPL(STR,x,z);return b+(s.h-b)*sm(24,12,s.d)}
 function H(x,z){const f=nearPL(FENCE,x,z);if(f.s<0){const fh=lotH(f.x,f.z);return Math.max(-80,Math.min(lotH(x,z),fh)-1.7*f.d)}return lotH(x,z)}
@@ -393,16 +396,13 @@ function H(x,z){const f=nearPL(FENCE,x,z);if(f.s<0){const fh=lotH(f.x,f.z);retur
  BOLD.forEach((A,i)=>{if(i===5||i===6)return;const B=BOLD[(i+1)%BOLD.length],ax=X(A[0]),az=Z(A[1]),bx=X(B[0]),bz=Z(B[1]),Ln=Math.hypot(bx-ax,bz-az);if(Ln<.3)return;const ux=(bx-ax)/Ln,uz=(bz-az)/Ln;let nx=-uz,nz=ux;if(poly(BOLD,PX((ax+bx)/2+nx),PY((az+bz)/2+nz))){nx=-nx;nz=-nz}
   const out=(x,z)=>!poly(BOLD,PX(x),PY(z)),s0=out(ax-ux*2+nx*2,az-uz*2+nz*2)?-4:0,s1=out(bx+ux*2+nx*2,bz+uz*2+nz*2)?Ln+4:Ln,n=Math.max(2,Math.ceil((s1-s0)/1.25));let prev=null;
   for(let j=0;j<=n;j++){const s=s0+(s1-s0)*j/n,qx=ax+ux*s,qz=az+uz*s,hi=H(qx+nx*.7,qz+nz*.7)+.05,ho=H(qx+nx*4.5,qz+nz*4.5)+.05,a1=put(qx+nx*.3,qz+nz*.3,hi),a2=put(qx+nx*4.5,qz+nz*4.5,ho);if(prev)id.push(prev[0],prev[1],a1,prev[1],a2,a1);prev=[a1,a2]}});
+ // where the yard is higher than the bottom deck, finish the ground at the deck edge: a grass strip that closes the gap, then a grass bank face straight down to the deck
+ [[[572,167],[977,507]],[[977,507],[1000,742]],[[1000,742],[910,750]]].forEach(([A,B])=>{const ax=X(A[0]),az=Z(A[1]),bx=X(B[0]),bz=Z(B[1]),Ln=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/Ln,uz=(bz-az)/Ln;let nx=-uz,nz=ux;if(poly(DECK,PX((ax+bx)/2+nx),PY((az+bz)/2+nz))){nx=-nx;nz=-nz}
+  const n=Math.ceil(Ln/1.25);let prev=null;for(let j=0;j<=n;j++){const s=Ln*j/n,qx=ax+ux*s,qz=az+uz*s,he=Math.max(FH[2]-.4,H(qx+nx*.7,qz+nz*.7)+.06),ho=H(qx+nx*4.5,qz+nz*4.5)+.06;
+   const a0=put(qx+nx*.02,qz+nz*.02,FH[2]-.6),a1=put(qx+nx*.02,qz+nz*.02,he),a2=put(qx+nx*4.5,qz+nz*4.5,ho);if(prev){id.push(prev[1],prev[2],a1,prev[2],a2,a1);id.push(prev[0],prev[1],a0,prev[1],a1,a0)}prev=[a0,a1,a2]}});
  const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.Float32BufferAttribute(v,3));ag.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));ag.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));ag.setIndex(id);ag.computeVertexNormals();
  KEEP.add(new THREE.Mesh(ag,Object.assign(gm.clone(),{side:THREE.DoubleSide})))}
 
-// earth wall under the yard along the south end of the bottom deck, its top flush with the grass
-{const CAPM=grassM.clone();CAPM.color=new THREE.Color(0x7d8a5a);const a=[1000,742],b=[910,750],n=8;for(let k=0;k<n;k++){const p0=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],p1=[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n];
- const ax=X(p0[0]),az=Z(p0[1]),bx=X(p1[0]),bz=Z(p1[1]),L=Math.hypot(bx-ax,bz-az);let nx=-(bz-az)/L,nz=(bx-ax)/L;if(poly(DECK,PX((ax+bx)/2+nx*2),PY((az+bz)/2+nz*2))){nx=-nx;nz=-nz}
- let top=99;for(const t of [0,.5,1])for(const d of [.5,1.5,2.8])top=Math.min(top,H(ax+(bx-ax)*t+nx*d,az+(bz-az)*t+nz*d));top-=.03;
- OSEG.push([ax,az,bx,bz,FH[2]-1,top]);WP.push([ax,az,bx,bz,FH[2]-1,top]);const cx=(ax+bx)/2+nx*1.45,cz=(az+bz)/2+nz*1.45,ry=-Math.atan2(bz-az,bx-ax);
- const w=new THREE.Mesh(new THREE.BoxGeometry(L+.05,top-.15-FH[2]+.5,2.9),M(0x8f877a));w.position.set(cx,(FH[2]-.5+top-.15)/2,cz);w.rotation.y=ry;WORLD.add(w);
- const c=new THREE.Mesh(new THREE.BoxGeometry(L+.05,.15,2.9),CAPM);c.position.set(cx,top-.075,cz);c.rotation.y=ry;WORLD.add(c)}}
 // Highland Place, draped on the terrain
 function RH(x,z){return H(x,z)+.4}
 {// the street is level side to side (cut into the hill like the real one) and follows the slope along its length; joints are mitered so nothing pokes out
@@ -588,7 +588,7 @@ park(17,.45,1,0x8a1f1f);park(16,.5,1,0x1f3f7a);park(18,.55,-1,0x2e2e30);park(15,
 // front lawn west of the walk
 dieTable('g',330,790,1);{[[300,905],[300,935]].forEach(([px,py],i)=>{const x=X(px),z=Z(py),y=H(x,z);cyl(x,y+1.6,z,1.1,3.2,i?0x3a6a3a:0x2a2a2a,8);OPB.push([x-1.1,z-1.1,x+1.1,z+1.1,y,y+3.2]);FBX.push([x-1.1,z-1.1,x+1.1,z+1.1,y,y+3.2])})}
 // front pad east of the stair: two cars
-car2(X(640),Z(852),Math.PI/2,0x1f3f7a);car2(X(850),Z(842),Math.PI/2+.08,0x8a1f1f);
+car2(X(592),Z(852),Math.PI/2,0x1f3f7a);car2(X(765),Z(842),Math.PI/2+.08,0x8a1f1f);
 {const x=X(545),z=Z(965),y=H(x,z);cyl(x,y+5,z,.18,10,0x1c1c1e,8);const l=new THREE.Mesh(new THREE.SphereGeometry(.6,8,6),B(0xfff1c4));l.position.set(x,y+10.2,z);WORLD.add(l);OPB.push([x-.3,z-.3,x+.3,z+.3,y,y+10])}
 box(X(452),Z(865),X(468),Z(885),0,3.4,0x8d8779);OPB.push([X(452),Z(865),X(468),Z(885),0,3.4]);
 // south lawn: van, dumpster, shed, die tables, couch, pallets, grill
@@ -943,7 +943,7 @@ function trackKills(){for(const o of OTH.values()){for(const id of Object.keys(o
 
 // a sideways trackpad swipe would make the browser go Back and drop you out of the game
 addEventListener('wheel',e=>{if(e.target===cv||Math.abs(e.deltaX)>Math.abs(e.deltaY))e.preventDefault()},{passive:false});
-window.__hb={scene,DOORS,STR,ORB,SEG,X,Z,PX,PY,H,floorAt,ceilAt,support,collide,phys,stairAt,inFoot,me,OSEG,OPB,WINS,PB,lvOf,FH,FOOT,DECKS,FLIGHTS,OTH,H_ST,JUMPV,poly};
+window.__hb={cam,scene,DOORS,STR,ORB,SEG,X,Z,PX,PY,H,floorAt,ceilAt,support,collide,phys,stairAt,inFoot,me,OSEG,OPB,WINS,PB,lvOf,FH,FOOT,DECKS,FLIGHTS,OTH,H_ST,JUMPV,poly};
 /* ================= main loop ================= */
 let last=performance.now(),sized='',miniT=0;
 function resize(){const w=innerWidth,h=innerHeight,key=w+'x'+h+'q'+SET.q;if(key===sized)return;sized=key;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5)*QUAL[SET.q]);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();vmCam.aspect=w/h;vmCam.updateProjectionMatrix()}
